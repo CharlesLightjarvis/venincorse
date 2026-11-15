@@ -12,9 +12,20 @@ use App\Http\Controllers\CourseInstallmentCheckoutController;
 use App\Http\Controllers\CourseInstallmentRetryController;
 use App\Http\Controllers\CourseManualController;
 use App\Http\Controllers\CourseManualVisibilityController;
+use App\Http\Controllers\CourseReceiptController;
 use App\Http\Controllers\CourseSessionAttendanceController;
 use App\Http\Controllers\CourseSessionController;
+use App\Http\Controllers\CourseSessionNotesController;
+use App\Http\Controllers\ExamCohortCancellationController;
+use App\Http\Controllers\ExamCohortController;
+use App\Http\Controllers\ExamCohortScheduleController;
+use App\Http\Controllers\ExamEnrollmentCancellationController;
+use App\Http\Controllers\ExamEnrollmentController;
+use App\Http\Controllers\ExamManualController;
+use App\Http\Controllers\ExamReceiptController;
+use App\Http\Controllers\ExamSessionController;
 use App\Http\Controllers\ManualCourseEnrollmentController;
+use App\Http\Controllers\ManualExamEnrollmentController;
 use App\Http\Controllers\TrialAvailabilityController;
 use App\Http\Controllers\TrialCancellationController;
 use App\Http\Controllers\TrialCheckoutController;
@@ -51,8 +62,40 @@ Route::inertia('demo/trial', 'booking/index')->name('demo.trial');
 Route::get('trial-reservations/create', [TrialReservationController::class, 'create'])->middleware('throttle:60,1')->name('trial-reservations.create');
 
 Route::get('course-enrollments/create', [CourseEnrollmentController::class, 'create'])->middleware('throttle:60,1')->name('course-enrollments.create');
+Route::get('exam-enrollments/create', [ExamEnrollmentController::class, 'create'])->middleware('throttle:60,1')->name('exam-enrollments.create');
 
 Route::middleware(['auth', 'verified'])->group(function (): void {
+    Route::get('exam-enrollments/prepare', [ExamEnrollmentController::class, 'create'])
+        ->middleware(['can:'.PermissionEnum::EnrollInExams->value, 'throttle:60,1'])->name('exam-enrollments.prepare');
+    Route::post('exam-enrollments', [ExamEnrollmentController::class, 'store'])
+        ->middleware(['can:'.PermissionEnum::EnrollInExams->value, 'throttle:10,1'])->name('exam-enrollments.store');
+    Route::get('exam-enrollments', [ExamEnrollmentController::class, 'index'])
+        ->middleware(['can:'.PermissionEnum::ViewOwnExams->value, 'throttle:60,1'])->name('exam-enrollments.index');
+    Route::get('exam-enrollments/{enrollment}', [ExamEnrollmentController::class, 'show'])
+        ->middleware(['can:'.PermissionEnum::ViewOwnExams->value, 'throttle:60,1'])->name('exam-enrollments.show');
+    Route::post('exam-enrollments/{enrollment}/checkout', [ExamEnrollmentController::class, 'checkout'])
+        ->middleware(['can:'.PermissionEnum::EnrollInExams->value, 'throttle:10,1'])->name('exam-enrollments.checkout');
+    Route::get('exam-enrollments/{enrollment}/receipt', [ExamReceiptController::class, 'show'])
+        ->middleware(['can:'.PermissionEnum::ViewOwnExams->value, 'throttle:60,1'])->name('exam-receipts.show');
+    Route::get('exam-enrollments/{enrollment}/manuals/{manual}', [ExamManualController::class, 'show'])
+        ->middleware(['can:'.PermissionEnum::ViewOwnExams->value, 'throttle:60,1'])->name('exam-manuals.show');
+    Route::prefix('teaching')->middleware('can:'.PermissionEnum::ManageExams->value)->group(function (): void {
+        Route::get('exam-manuals', [ExamManualController::class, 'index'])->name('exam-manual-management.index');
+        Route::post('exam-manuals', [ExamManualController::class, 'store'])->middleware('throttle:20,1')->name('exam-manual-management.store');
+        Route::resource('exam-cohorts', ExamCohortController::class)
+            ->parameters(['exam-cohorts' => 'cohort'])
+            ->except(['edit']);
+        Route::post('exam-cohorts/{cohort}/cancellation', [ExamCohortCancellationController::class, 'store'])
+            ->middleware('throttle:10,1')->name('exam-cohort-cancellations.store');
+        Route::put('exam-cohorts/{cohort}/schedule', [ExamCohortScheduleController::class, 'update'])->name('exam-cohort-schedules.update');
+        Route::post('exam-enrollments', [ManualExamEnrollmentController::class, 'store'])
+            ->middleware('throttle:30,1')->name('manual-exam-enrollments.store');
+        Route::put('exam-sessions/{session}', [ExamSessionController::class, 'update'])->name('exam-sessions.update');
+        Route::put('exam-sessions/{session}/notes', [ExamSessionController::class, 'updateNotes'])->name('exam-sessions.notes.update');
+        Route::put('exam-sessions/{session}/attendance', [ExamSessionController::class, 'updateAttendance'])->name('exam-sessions.attendance.update');
+        Route::post('exam-enrollments/{enrollment}/cancellation', [ExamEnrollmentCancellationController::class, 'store'])
+            ->middleware('throttle:10,1')->name('exam-enrollment-cancellations.store');
+    });
     Route::get('course-enrollments/prepare', [CourseEnrollmentController::class, 'create'])
         ->middleware(['can:'.PermissionEnum::EnrollInCourses->value, 'throttle:60,1'])->name('course-enrollments.prepare');
     Route::post('course-enrollments', [CourseEnrollmentController::class, 'store'])
@@ -63,6 +106,10 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
         ->middleware(['can:'.PermissionEnum::ViewOwnCourses->value, 'throttle:60,1'])->name('course-enrollments.show');
     Route::get('course-enrollments/{enrollment}/manuals/{manual}', [CourseManualController::class, 'show'])
         ->middleware(['can:'.PermissionEnum::ViewOwnCourses->value, 'throttle:60,1'])->name('course-manuals.show');
+    Route::get('course-enrollments/{enrollment}/receipt', [CourseReceiptController::class, 'show'])
+        ->middleware(['can:'.PermissionEnum::ViewOwnCourses->value, 'throttle:60,1'])->name('course-receipts.show');
+    Route::get('course-enrollments/{enrollment}/installments/{installment}/receipt', [CourseReceiptController::class, 'installment'])
+        ->middleware(['can:'.PermissionEnum::ViewOwnCourses->value, 'throttle:60,1'])->name('course-receipts.installment');
     Route::post('course-enrollments/{enrollment}/checkout', [CourseEnrollmentController::class, 'checkout'])
         ->middleware(['can:'.PermissionEnum::EnrollInCourses->value, 'throttle:10,1'])->name('course-enrollments.checkout');
     Route::post('course-installments/{installment}/checkout', [CourseInstallmentCheckoutController::class, 'store'])
@@ -106,6 +153,8 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
             ->name('course-sessions.update');
         Route::put('course-sessions/{session}/attendance', [CourseSessionAttendanceController::class, 'update'])
             ->name('course-sessions.attendance.update');
+        Route::put('course-sessions/{session}/notes', [CourseSessionNotesController::class, 'update'])
+            ->name('course-sessions.notes.update');
         Route::put('course-cohorts/{cohort}/schedule', [CourseCohortScheduleController::class, 'update'])
             ->name('course-cohort-schedules.update');
         Route::post('course-cohorts/{cohort}/cancellation', [CourseCohortCancellationController::class, 'store'])

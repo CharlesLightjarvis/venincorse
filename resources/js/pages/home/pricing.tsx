@@ -18,7 +18,7 @@ import { OfferCard } from '@/components/marketing/offer-card';
 import { PageHero } from '@/components/marketing/page-hero';
 import { SectionHeading } from '@/components/marketing/section-heading';
 import { TierSwitcher } from '@/components/marketing/tier-switcher';
-import { exam as bookExam } from '@/routes/booking';
+import { create as enrollInExam } from '@/routes/exam-enrollments';
 import { show as workshopDetail } from '@/routes/workshops';
 import {
     grammarPacks,
@@ -72,7 +72,7 @@ const includedPoints = [
     'Supports et exercices inclus',
     'Corrections personnalisées',
     'Replay 30 jours',
-    'Deux checkpoints par niveau',
+    'Résumé et devoirs après chaque séance',
 ] as const;
 
 export default function Pricing() {
@@ -135,7 +135,7 @@ export default function Pricing() {
                         <SectionHeading
                             eyebrow="Parcours A1 → B2"
                             title="Un niveau complet, 60 heures."
-                            description="Deux sous-niveaux de 30 heures, deux checkpoints, un prix unique par formule."
+                            description="Deux sous-niveaux de 30 heures, un suivi après chaque séance, un prix unique par formule."
                         />
 
                         <p className="shrink-0 rounded-full border border-border/40 bg-background/60 px-4 py-2 font-mono text-xs text-foreground/50 backdrop-blur-sm dark:border-border/50 dark:bg-background/40">
@@ -327,12 +327,12 @@ export default function Pricing() {
                                         asChild
                                     >
                                         <Link
-                                            href={bookExam({
+                                            href={enrollInExam({
                                                 query: {
                                                     provider: 'osd',
                                                     level: prep.id,
                                                     scope: 'full',
-                                                    tier,
+                                                    format: tier,
                                                 },
                                             })}
                                         >
@@ -515,7 +515,7 @@ export default function Pricing() {
                             {
                                 icon: GraduationCap,
                                 title: 'Sans frais cachés',
-                                detail: 'Le prix affiché inclut supports, corrections et checkpoints.',
+                                detail: 'Le prix affiché inclut supports, corrections et suivi des devoirs.',
                             },
                             {
                                 icon: CreditCard,

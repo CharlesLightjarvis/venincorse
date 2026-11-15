@@ -30,7 +30,7 @@ import {
     type ExamLevel,
 } from '@/data/exam-booking';
 import { formatCourseMoney } from '@/data/course-booking';
-import { exam as bookExam } from '@/routes/booking';
+import { create as enrollInExam } from '@/routes/exam-enrollments';
 import { examPreps, faqs, tierShortLabels, type TierKey } from '@/data/offer';
 
 const timeline = [
@@ -88,7 +88,7 @@ export default function Exams() {
                 description="Goethe-Institut, ÖSD ou TELC : choisis ton niveau, une préparation complète ou ciblée sur l’écrit ou l’oral. La préparation s’adapte au certificat visé et à ta date d’examen."
             >
                 <Button size="lg" className="group gap-2 rounded-full" asChild>
-                    <Link href={bookExam()}>
+                    <Link href={enrollInExam()}>
                         Réserver ma préparation
                         <ArrowRight
                             className="h-4 w-4 transition-transform group-hover:translate-x-1"
@@ -251,12 +251,12 @@ export default function Exams() {
                                         asChild
                                     >
                                         <Link
-                                            href={bookExam({
+                                            href={enrollInExam({
                                                 query: {
                                                     provider,
                                                     level: prep.id,
                                                     scope,
-                                                    tier,
+                                                    format: tier,
                                                 },
                                             })}
                                         >
@@ -347,7 +347,9 @@ export default function Exams() {
                 description="Dis-nous l’examen visé et la date. On vérifie s’il reste assez de temps — et on te le dit honnêtement si ce n’est pas le cas."
                 primary={{
                     label: 'Réserver ma préparation',
-                    href: bookExam.url({ query: { provider, scope, tier } }),
+                    href: enrollInExam.url({
+                        query: { provider, scope, format: tier },
+                    }),
                 }}
                 secondary={{ label: 'Tester mon niveau', href: '/level-test' }}
             />

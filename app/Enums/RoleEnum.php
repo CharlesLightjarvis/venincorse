@@ -26,12 +26,15 @@ enum RoleEnum: string
                 PermissionEnum::UpdateTrials,
                 PermissionEnum::ManageAvailability,
                 PermissionEnum::ManageCourses,
+                PermissionEnum::ManageExams,
             ],
             self::Student => [
                 PermissionEnum::ReserveTrial,
                 PermissionEnum::ViewOwnTrials,
                 PermissionEnum::EnrollInCourses,
                 PermissionEnum::ViewOwnCourses,
+                PermissionEnum::EnrollInExams,
+                PermissionEnum::ViewOwnExams,
             ],
         };
     }

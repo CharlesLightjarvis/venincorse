@@ -184,4 +184,4 @@ La suppression d’un compte est **refusée** tant qu’un parcours est en cours
 
 ## Hors V1 (voir [backlog.md](backlog.md))
 
-Appel en séance, replays, bilans intermédiaires (checkpoints), changement de groupe en cours de route, crédit du cours d’essai, plusieurs professeurs.
+Replays, changement de groupe en cours de route, crédit du cours d’essai, plusieurs professeurs.

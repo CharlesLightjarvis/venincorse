@@ -6,6 +6,7 @@ namespace App\Listeners;
 
 use App\Actions\ApplyCourseEnrollmentPayment;
 use App\Actions\ApplyCourseInstallmentPayment;
+use App\Actions\ApplyExamEnrollmentPayment;
 use App\Actions\ApplyTrialPayment;
 use App\Actions\CreateTrialPaymentAlert;
 use App\Models\TrialReservation;
@@ -22,6 +23,7 @@ final readonly class HandleTrialPaymentWebhook
         private ApplyTrialPayment $applyPayment,
         private ApplyCourseEnrollmentPayment $applyCoursePayment,
         private ApplyCourseInstallmentPayment $applyInstallmentPayment,
+        private ApplyExamEnrollmentPayment $applyExamPayment,
         private CreateTrialPaymentAlert $alert,
     ) {}
 
@@ -36,6 +38,7 @@ final readonly class HandleTrialPaymentWebhook
         if (in_array($type, self::CheckoutEvents, true)) {
             $this->applyPayment->handle($object, $type);
             $this->applyCoursePayment->handle($object, $type);
+            $this->applyExamPayment->handle($object, $type);
             $this->applyInstallmentPayment->handle($object);
         } elseif ($type === 'payment_intent.succeeded') {
             $this->applyInstallmentPayment->handle($object);

@@ -1000,7 +1000,7 @@ export const testimonials: Testimonial[] = [
 export const faqs: FaqItem[] = [
     {
         question: 'Comment se déroule un parcours ?',
-        answer: 'Chaque parcours couvre un niveau complet en 60 heures, divisé en deux sous-niveaux de 30 heures. Tu choisis le 1:1 ou le groupe, puis ton rythme : extensif, accéléré, intensif ou super intensif. Chaque sous-niveau se termine par un checkpoint oral et écrit.',
+        answer: 'Chaque parcours couvre un niveau complet en 60 heures, divisé en deux sous-niveaux de 30 heures. Tu choisis le 1:1 ou le groupe, puis ton rythme : extensif, accéléré, intensif ou super intensif. Après chaque séance, ton professeur te laisse un résumé et tes devoirs.',
     },
     {
         question: 'Quelle est la différence entre le 1:1 et le groupe ?',
@@ -1012,7 +1012,7 @@ export const faqs: FaqItem[] = [
     },
     {
         question: 'Puis-je commencer à n’importe quel moment ?',
-        answer: 'Les cohortes de parcours démarrent en janvier, avril et septembre. Les formats accéléré et intensif ont des rentrées plus fréquentes. Si tu as déjà le niveau, tu peux rejoindre un sous-niveau en cours après un checkpoint d’entrée.',
+        answer: 'Les cohortes de parcours démarrent en janvier, avril et septembre. Les formats accéléré et intensif ont des rentrées plus fréquentes. Si tu as déjà le niveau, tu peux rejoindre un sous-niveau en cours après un test de niveau.',
     },
     {
         question: 'Comment se passe la préparation Goethe, ÖSD ou TELC ?',
@@ -1054,8 +1054,8 @@ export const included = [
     },
     {
         icon: TrendUp,
-        title: 'Deux checkpoints par niveau',
-        detail: 'Un checkpoint et un retour écrit à chaque sous-niveau.',
+        title: 'Suivi séance par séance',
+        detail: 'Résumé, devoirs et présences retrouvés dans ton espace.',
     },
     {
         icon: Users,

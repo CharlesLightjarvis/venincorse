@@ -233,10 +233,10 @@ export default function CourseDetail({
                                     </span>
                                     <div>
                                         <p className="text-[10px] font-semibold tracking-[0.16em] text-foreground/40 uppercase">
-                                            Validation
+                                            Suivi
                                         </p>
                                         <p className="text-sm font-semibold text-foreground">
-                                            2 checkpoints oraux & écrits
+                                            Résumé et devoirs à chaque séance
                                         </p>
                                     </div>
                                 </div>
@@ -290,7 +290,7 @@ export default function CourseDetail({
                                         {[
                                             '60 h de cours en visio',
                                             'Supports et corrections inclus',
-                                            '2 checkpoints par niveau',
+                                            'Résumé et devoirs après chaque séance',
                                             'Replay disponible 30 jours',
                                         ].map((feature) => (
                                             <li
@@ -382,7 +382,7 @@ export default function CourseDetail({
                     <SectionHeading
                         eyebrow="Le programme"
                         title="Deux sous-niveaux, deux caps."
-                        description="Chaque bloc de 30 heures se termine par un checkpoint. Ouvre un sous-niveau pour parcourir les modules, les notions et les ateliers que tu verras."
+                        description="Le niveau se découpe en deux blocs de 30 heures. Ouvre un sous-niveau pour parcourir les modules, les notions et les ateliers que tu verras."
                         className="mb-12"
                     />
 
@@ -510,8 +510,8 @@ export default function CourseDetail({
                                                     className="h-4 w-4 shrink-0 text-primary"
                                                     aria-hidden="true"
                                                 />
-                                                Checkpoint oral et écrit à la
-                                                fin du {subLevel.code}
+                                                Résumé et devoirs après chaque
+                                                séance du {subLevel.code}
                                             </p>
 
                                             <p className="text-xs font-semibold text-foreground/70">
@@ -535,7 +535,7 @@ export default function CourseDetail({
                             <SectionHeading
                                 eyebrow="Les acquis"
                                 title={`À la fin du ${level.code}, tu sauras…`}
-                                description="Des compétences concrètes, vérifiées au checkpoint final — pas une liste de chapitres survolés."
+                                description="Des compétences concrètes, travaillées séance après séance — pas une liste de chapitres survolés."
                             />
 
                             <div className="mt-7 inline-flex items-center gap-2 rounded-full border border-border/40 bg-background/60 px-4 py-2 text-xs text-foreground/55 backdrop-blur-sm dark:border-border/50 dark:bg-background/40">
@@ -634,7 +634,7 @@ export default function CourseDetail({
                         <SectionHeading
                             eyebrow="Continuer"
                             title="Les autres niveaux."
-                            description="Un parcours peut commencer à n’importe quel niveau, après un checkpoint d’entrée."
+                            description="Un parcours peut commencer à n’importe quel niveau, après un test de niveau."
                         />
 
                         <Link

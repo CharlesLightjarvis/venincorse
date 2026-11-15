@@ -54,11 +54,16 @@ export function ManualEnrollmentDialog({
     defaultCohortId,
     triggerLabel = 'Ajouter un élève',
     triggerSize = 'default',
+    action = store.url(),
+    title = 'Ajouter un élève au parcours',
 }: {
     cohorts: ManualEnrollmentCohort[];
     defaultCohortId?: number;
     triggerLabel?: string;
     triggerSize?: 'sm' | 'default';
+    /** Where the enrollment is created: each offer has its own endpoint. */
+    action?: string;
+    title?: string;
 }) {
     const timezone = useUserTimezone();
     const [open, setOpen] = useState(false);
@@ -86,7 +91,7 @@ export function ManualEnrollmentDialog({
 
     function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        form.post(store.url(), {
+        form.post(action, {
             preserveScroll: true,
             onSuccess: () => {
                 setOpen(false);
@@ -105,11 +110,12 @@ export function ManualEnrollmentDialog({
             </DialogTrigger>
             <DialogContent className="max-h-[90vh] grid-cols-[minmax(0,1fr)] overflow-y-auto">
                 <DialogHeader>
-                    <DialogTitle>Ajouter un élève au parcours</DialogTitle>
+                    <DialogTitle>{title}</DialogTitle>
                     <DialogDescription>
                         Inscris directement un élève déjà présent dans
-                        l’application. Sa place est confirmée immédiatement et il
-                        reçoit un email. Aucun paiement Stripe n’est déclenché.
+                        l’application. Sa place est confirmée immédiatement et
+                        il reçoit un email. Aucun paiement Stripe n’est
+                        déclenché.
                     </DialogDescription>
                 </DialogHeader>
 
@@ -151,7 +157,10 @@ export function ManualEnrollmentDialog({
                                 form.setData('cohort_id', Number(value))
                             }
                         >
-                            <SelectTrigger id="manual-cohort" className="w-full min-w-0">
+                            <SelectTrigger
+                                id="manual-cohort"
+                                className="w-full min-w-0"
+                            >
                                 <SelectValue placeholder="Choisir un groupe" />
                             </SelectTrigger>
                             <SelectContent>
@@ -164,8 +173,7 @@ export function ManualEnrollmentDialog({
                                         {cohort.rhythm_label} — dès le{' '}
                                         {date(cohort.starts_at)} (
                                         {cohort.seats_left} place
-                                        {cohort.seats_left > 1 ? 's' : ''}{' '}
-                                        libre
+                                        {cohort.seats_left > 1 ? 's' : ''} libre
                                         {cohort.seats_left > 1 ? 's' : ''})
                                     </SelectItem>
                                 ))}
@@ -244,9 +252,7 @@ export function ManualEnrollmentDialog({
                                     : 'Ex. : inscription au groupe A1 de septembre'
                             }
                             aria-invalid={
-                                form.errors.payment_reference
-                                    ? true
-                                    : undefined
+                                form.errors.payment_reference ? true : undefined
                             }
                         />
                         {form.errors.payment_reference && (
@@ -272,9 +278,7 @@ export function ManualEnrollmentDialog({
                                 form.setData('goal', event.target.value)
                             }
                             placeholder="Ex. : préparer un entretien professionnel."
-                            aria-invalid={
-                                form.errors.goal ? true : undefined
-                            }
+                            aria-invalid={form.errors.goal ? true : undefined}
                         />
                         {form.errors.goal && (
                             <p

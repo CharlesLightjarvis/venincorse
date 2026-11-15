@@ -22,6 +22,9 @@ export type Auth = {
         manageCourses: boolean;
         enrollInCourses: boolean;
         viewOwnCourses: boolean;
+        manageExams: boolean;
+        enrollInExams: boolean;
+        viewOwnExams: boolean;
     };
 };
 

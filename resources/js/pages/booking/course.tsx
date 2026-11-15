@@ -279,8 +279,8 @@ export default function BookCourse() {
                                 <Alert>
                                     <AlertDescription>
                                         Le rythme change ton planning, pas le
-                                        prix. Les 60 h, les supports et les deux
-                                        checkpoints restent inclus.
+                                        prix. Les 60 h, les supports et le suivi
+                                        des devoirs restent inclus.
                                     </AlertDescription>
                                 </Alert>
                             </>
@@ -652,7 +652,7 @@ export default function BookCourse() {
                         )}
                     </div>
                     <p className="text-xs text-muted-foreground">
-                        Supports, corrections et deux checkpoints inclus. Tarifs
+                        Supports, corrections et suivi des devoirs inclus. Tarifs
                         de démonstration, sans supplément lié au rythme.
                     </p>
                 </aside>

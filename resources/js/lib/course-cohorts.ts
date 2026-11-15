@@ -41,6 +41,8 @@ export type CourseSession = {
     meeting_url?: string | null;
     cancelled_at: string | null;
     cancellation_reason: string | null;
+    summary?: string | null;
+    homework?: string | null;
     attendances?:
         | {
               enrollment_id: string;
@@ -159,6 +161,7 @@ export type CourseEnrollment = {
         withdrawal_open: boolean;
     };
     attendances?: CourseAttendanceRecord[];
+    has_receipt?: boolean;
     student?: { name: string; email: string };
     notes?: string;
 };
@@ -174,6 +177,7 @@ export type CourseInstallment = {
     failure_message: string | null;
     can_pay: boolean;
     can_retry: boolean;
+    has_receipt?: boolean;
 };
 
 export type InstallmentSettings = {
@@ -239,7 +243,12 @@ export type CohortStateKey =
     | 'cancelled';
 
 /** The state of a group as a stable key, used by the list filters. */
-export function cohortStateKey(cohort: CourseCohort): CohortStateKey {
+type CohortStateFields = Pick<
+    CourseCohort,
+    'cancelled_at' | 'ends_at' | 'has_started' | 'is_published'
+>;
+
+export function cohortStateKey(cohort: CohortStateFields): CohortStateKey {
     if (cohort.cancelled_at) {
         return 'cancelled';
     }
@@ -262,7 +271,7 @@ export const cohortStateFilterLabels: Record<CohortStateKey, string> = {
 };
 
 /** Where a group stands, as the teacher reads it. */
-export function cohortState(cohort: CourseCohort): {
+export function cohortState(cohort: CohortStateFields): {
     label: string;
     variant: 'default' | 'secondary' | 'outline' | 'destructive';
 } {

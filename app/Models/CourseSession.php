@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['course_cohort_id', 'position', 'starts_at', 'duration_minutes', 'meeting_url', 'cancelled_at', 'cancellation_reason'])]
+#[Fillable(['course_cohort_id', 'position', 'starts_at', 'duration_minutes', 'meeting_url', 'cancelled_at', 'cancellation_reason', 'summary', 'homework'])]
 final class CourseSession extends Model
 {
     /** @use HasFactory<CourseSessionFactory> */

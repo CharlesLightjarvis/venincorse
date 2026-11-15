@@ -25,7 +25,7 @@ import {
     type CourseAttendanceStudent,
     type CourseSession,
 } from '@/lib/course-cohorts';
-import { update as updateAttendance } from '@/routes/course-sessions/attendance';
+import { useSessionRoutes } from '@/lib/session-routes';
 
 /** The teacher's call for one session: every confirmed student gets a status, and saving replaces the call. */
 export function CourseSessionAttendanceForm({
@@ -39,6 +39,7 @@ export function CourseSessionAttendanceForm({
     className?: string;
     onSaved?: () => void;
 }) {
+    const routes = useSessionRoutes();
     const saved = new Map(
         (session.attendances ?? []).map((attendance) => [
             attendance.enrollment_id,
@@ -61,7 +62,7 @@ export function CourseSessionAttendanceForm({
     function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         router.put(
-            updateAttendance.url(session.id),
+            routes.attendance(session.id),
             { attendances: statuses },
             {
                 preserveScroll: true,

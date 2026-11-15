@@ -36,9 +36,9 @@ const services = [
     },
     {
         icon: TrendUp,
-        title: 'Checkpoints réguliers',
+        title: 'Suivi après chaque séance',
         description:
-            'Un checkpoint tous les 30 heures et un retour écrit : tu sais toujours où tu en es et ce qui vient.',
+            'Un résumé de la séance et tes devoirs, par email et dans ton espace : tu sais toujours où tu en es et ce qui vient.',
     },
     {
         icon: FileCheck,

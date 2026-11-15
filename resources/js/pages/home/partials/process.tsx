@@ -28,7 +28,7 @@ const steps = [
         icon: TrendUp,
         title: 'Mesure ta progression',
         description:
-            'Un checkpoint tous les 30 heures, des corrections précises entre les séances et un objectif mesurable à chaque niveau.',
+            'Un résumé et des devoirs après chaque séance, des corrections précises et un objectif clair à chaque niveau.',
     },
 ] as const;
 

@@ -3,6 +3,7 @@ import {
     BookOpen,
     CalendarCheck,
     CalendarDays,
+    GraduationCap,
     Grid,
     Sliders,
     Users,
@@ -26,6 +27,8 @@ import type { Auth } from '@/types';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { index as manageCohorts } from '@/routes/course-cohorts';
 import { index as myCourses } from '@/routes/course-enrollments';
+import { index as manageExamCohorts } from '@/routes/exam-cohorts';
+import { index as myExams } from '@/routes/exam-enrollments';
 import { edit as editAvailability } from '@/routes/trial-availability';
 import { index as manageTrials } from '@/routes/trial-management';
 import { index as myTrial } from '@/routes/trial-reservations';
@@ -47,6 +50,13 @@ export function AppSidebar() {
             icon: BookOpen,
         });
     }
+    if (auth.can?.viewOwnExams) {
+        mainNavItems.push({
+            title: 'Mes examens',
+            href: myExams(),
+            icon: GraduationCap,
+        });
+    }
     if (auth.can?.viewAllTrials) {
         mainNavItems.push({
             title: 'Gestion des essais',
@@ -59,6 +69,13 @@ export function AppSidebar() {
             title: 'Groupes des parcours',
             href: manageCohorts(),
             icon: Users,
+        });
+    }
+    if (auth.can?.manageExams) {
+        mainNavItems.push({
+            title: 'Prépas examen',
+            href: manageExamCohorts(),
+            icon: GraduationCap,
         });
     }
     if (auth.can?.manageAvailability) {

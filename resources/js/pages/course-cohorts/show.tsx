@@ -327,7 +327,8 @@ export default function ShowCourseCohort({
                                 <h2 className="font-semibold">Planning</h2>
                                 <p className="text-sm text-muted-foreground">
                                     Ouvre une séance pour modifier son lien, la
-                                    déplacer, l’annuler ou faire l’appel.
+                                    déplacer, l’annuler, faire l’appel ou
+                                    partager le résumé et les devoirs.
                                 </p>
                             </div>
                             <div className="flex items-center gap-2">

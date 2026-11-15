@@ -21,6 +21,9 @@ import {
     CalendarDays,
     CalendarX,
     Clock,
+    Edit,
+    Notebook,
+    NoteText,
     Refresh,
     UserCheck,
     Video,
@@ -52,7 +55,7 @@ import {
     type CourseAttendanceStudent,
     type CourseSession,
 } from '@/lib/course-cohorts';
-import { update as updateSession } from '@/routes/course-sessions';
+import { useSessionRoutes } from '@/lib/session-routes';
 
 export type CoursePlanningSession = CourseSession;
 
@@ -489,6 +492,24 @@ function SessionPopover({
                             </p>
                         </PopoverRow>
                     )}
+                    {!cancelled && session.summary && (
+                        <PopoverRow icon={NoteText}>
+                            <p className="ck:text-foreground">
+                                Résumé de la séance
+                            </p>
+                            <p className="ck:break-words ck:whitespace-pre-line">
+                                {session.summary}
+                            </p>
+                        </PopoverRow>
+                    )}
+                    {!cancelled && session.homework && (
+                        <PopoverRow icon={Notebook}>
+                            <p className="ck:text-foreground">Devoirs</p>
+                            <p className="ck:break-words ck:whitespace-pre-line">
+                                {session.homework}
+                            </p>
+                        </PopoverRow>
+                    )}
                 </div>
 
                 {canManage && (
@@ -517,6 +538,24 @@ function SessionPopover({
                                     session={session}
                                     students={students}
                                     dateLabel={dateLabel}
+                                />
+                            </div>
+                        )}
+                        {!cancelled && (
+                            <div className="flex flex-wrap items-start justify-between gap-3 border-t border-border pt-3">
+                                <div className="min-w-0 flex-1">
+                                    <p className="text-sm font-medium text-foreground">
+                                        Résumé et devoirs
+                                    </p>
+                                    <p className="text-xs text-muted-foreground">
+                                        {session.summary || session.homework
+                                            ? 'Visibles par les élèves dans leur planning'
+                                            : 'Rien de partagé pour l’instant'}
+                                    </p>
+                                </div>
+                                <SessionNotesDialog
+                                    key={`notes-${session.id}`}
+                                    session={session}
                                 />
                             </div>
                         )}
@@ -555,6 +594,10 @@ function SessionPopover({
                             {session.cancellation_reason
                                 ? ` ${session.cancellation_reason}`
                                 : ''}
+                        </p>
+                    ) : end.getTime() <= Date.now() ? (
+                        <p className="mt-3 border-t border-border pt-3 text-sm text-muted-foreground">
+                            Cette séance est terminée.
                         </p>
                     ) : canJoin && meetingUrl ? (
                         <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-border pt-3">
@@ -606,11 +649,12 @@ function SessionMeetingLinkForm({
     session: CoursePlanningSession;
     defaultMeetingUrl: string | null;
 }) {
+    const routes = useSessionRoutes();
     const form = useForm({ meeting_url: session.meeting_url ?? '' });
 
     function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        form.put(updateSession.url(session.id), {
+        form.put(routes.session(session.id), {
             preserveScroll: true,
             onSuccess: () => form.setDefaults(),
         });
@@ -705,6 +749,7 @@ function SessionRescheduleForm({
     timezone: string;
     onSaved?: () => void;
 }) {
+    const routes = useSessionRoutes();
     const initial = zonedInputs(session.starts_at, timezone);
     const [date, setDate] = useState(initial.date);
     const [time, setTime] = useState(initial.time);
@@ -721,7 +766,7 @@ function SessionRescheduleForm({
         }
 
         router.put(
-            updateSession.url(session.id),
+            routes.session(session.id),
             { starts_at: fromZonedInputs(date, time, timezone).toISOString() },
             {
                 preserveScroll: true,
@@ -784,6 +829,109 @@ function SessionRescheduleForm({
     );
 }
 
+function SessionNotesDialog({ session }: { session: CoursePlanningSession }) {
+    const routes = useSessionRoutes();
+    const [open, setOpen] = useState(false);
+    const form = useForm({
+        summary: session.summary ?? '',
+        homework: session.homework ?? '',
+    });
+
+    function submit(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        form.put(routes.notes(session.id), {
+            preserveScroll: true,
+            onSuccess: () => {
+                form.setDefaults();
+                setOpen(false);
+            },
+        });
+    }
+
+    return (
+        <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+                <Button type="button" size="sm" variant="outline">
+                    <Edit data-icon="inline-start" />
+                    {session.summary || session.homework
+                        ? 'Modifier'
+                        : 'Rédiger'}
+                </Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>
+                        Résumé et devoirs · séance {session.position}
+                    </DialogTitle>
+                    <DialogDescription>
+                        Les élèves du groupe les reçoivent par email et les
+                        retrouvent dans {routes.homeworkPlace}.
+                    </DialogDescription>
+                </DialogHeader>
+                <form onSubmit={submit} className="flex flex-col gap-4">
+                    <div className="flex flex-col gap-2">
+                        <Label htmlFor={`session-summary-${session.id}`}>
+                            Ce qui a été vu
+                        </Label>
+                        <Textarea
+                            id={`session-summary-${session.id}`}
+                            rows={4}
+                            maxLength={5000}
+                            value={form.data.summary}
+                            onChange={(event) =>
+                                form.setData('summary', event.target.value)
+                            }
+                            placeholder="Ex. : le parfait avec haben et sein, vocabulaire des loisirs."
+                            aria-invalid={
+                                form.errors.summary ? true : undefined
+                            }
+                        />
+                    </div>
+                    <div className="flex flex-col gap-2">
+                        <Label htmlFor={`session-homework-${session.id}`}>
+                            Devoirs
+                        </Label>
+                        <Textarea
+                            id={`session-homework-${session.id}`}
+                            rows={4}
+                            maxLength={5000}
+                            value={form.data.homework}
+                            onChange={(event) =>
+                                form.setData('homework', event.target.value)
+                            }
+                            placeholder="Ex. : Arbeitsbuch p. 42, exercices 3 à 5."
+                            aria-invalid={
+                                form.errors.homework ? true : undefined
+                            }
+                        />
+                    </div>
+                    {(form.errors.summary || form.errors.homework) && (
+                        <p role="alert" className="text-sm text-destructive">
+                            {form.errors.summary ?? form.errors.homework}
+                        </p>
+                    )}
+                    <div className="flex flex-wrap justify-end gap-2">
+                        <DialogClose asChild>
+                            <Button type="button" variant="ghost">
+                                Retour
+                            </Button>
+                        </DialogClose>
+                        <Button
+                            type="submit"
+                            disabled={form.processing || !form.isDirty}
+                        >
+                            {form.processing && (
+                                <Spinner data-icon="inline-start" />
+                            )}
+                            Enregistrer
+                        </Button>
+                    </div>
+                </form>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
 function SessionCancellationDialog({
     session,
 }: {
@@ -830,6 +978,7 @@ function SessionCancellationForm({
     session: CoursePlanningSession;
     onSaved?: () => void;
 }) {
+    const routes = useSessionRoutes();
     const [reason, setReason] = useState('');
     const [processing, setProcessing] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -844,7 +993,7 @@ function SessionCancellationForm({
         }
 
         router.put(
-            updateSession.url(session.id),
+            routes.session(session.id),
             { is_cancelled: true, cancellation_reason: reason.trim() },
             {
                 preserveScroll: true,
@@ -907,6 +1056,7 @@ function SessionCancellationForm({
 }
 
 function SessionRestoreButton({ session }: { session: CoursePlanningSession }) {
+    const routes = useSessionRoutes();
     const [processing, setProcessing] = useState(false);
 
     return (
@@ -917,7 +1067,7 @@ function SessionRestoreButton({ session }: { session: CoursePlanningSession }) {
             disabled={processing}
             onClick={() =>
                 router.put(
-                    updateSession.url(session.id),
+                    routes.session(session.id),
                     { is_cancelled: false },
                     {
                         preserveScroll: true,

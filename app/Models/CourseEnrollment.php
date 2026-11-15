@@ -102,6 +102,27 @@ final class CourseEnrollment extends Model
         return $this->hasMany(CourseSessionAttendance::class);
     }
 
+    /** Money actually collected from the student, by card or bank transfer (free and transferred seats have none). */
+    public function collectsPayment(): bool
+    {
+        return in_array($this->payment_method ?? CoursePaymentMethod::Stripe, [CoursePaymentMethod::Stripe, CoursePaymentMethod::BankTransfer], true);
+    }
+
+    /** One receipt for a payment in full; with instalments, each paid instalment has its own. */
+    public function hasReceipt(): bool
+    {
+        return $this->collectsPayment() && $this->payment_plan === CoursePaymentPlan::Full && $this->paid_at !== null;
+    }
+
+    public function installmentHasReceipt(CourseInstallment $installment): bool
+    {
+        return $this->collectsPayment()
+            && $this->payment_plan === CoursePaymentPlan::Installments
+            && $installment->course_enrollment_id === $this->id
+            && $installment->status === CourseInstallmentStatus::Paid
+            && $installment->paid_at !== null;
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

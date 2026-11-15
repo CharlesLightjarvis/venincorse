@@ -73,9 +73,9 @@ export function Stats() {
                     </h2>
 
                     <p className="mx-auto max-w-xl text-lg text-foreground/60">
-                        Un suivi serré, un objectif clair et des checkpoints
-                        réguliers : voici ce que nos élèves obtiennent niveau
-                        après niveau.
+                        Un suivi serré, un objectif clair et des devoirs après
+                        chaque séance : voici ce que nos élèves obtiennent
+                        niveau après niveau.
                     </p>
                 </motion.div>
 

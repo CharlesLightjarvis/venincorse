@@ -40,7 +40,7 @@ export default function Courses() {
                         </span>
                     </>
                 }
-                description="Quatre niveaux de 60 heures, deux sous-niveaux par niveau et un checkpoint toutes les 30 heures. Tu sais toujours où tu en es — et ce qu’on attaque ensuite."
+                description="Quatre niveaux de 60 heures, deux sous-niveaux par niveau, un résumé et des devoirs après chaque séance. Tu sais toujours où tu en es — et ce qu’on attaque ensuite."
             >
                 <Button size="lg" className="group gap-2 rounded-full" asChild>
                     <Link href="/trial">
@@ -67,7 +67,7 @@ export default function Courses() {
                     <div className="mb-10 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
                         <SectionHeading
                             eyebrow="Les quatre niveaux"
-                            title="Un niveau, un cap, deux checkpoints."
+                            title="Un niveau, un cap, un suivi à chaque séance."
                             description="Chaque parcours couvre un niveau complet du CECRL. Le prix baisse en groupe, l’exigence reste la même."
                         />
 
@@ -322,7 +322,7 @@ export default function Courses() {
             <FaqSection
                 items={parcoursFaqs}
                 title="Le parcours, en pratique"
-                description="Rythme, formats, cohortes et checkpoints : ce qu’il faut savoir avant de choisir."
+                description="Rythme, formats, cohortes et suivi : ce qu’il faut savoir avant de choisir."
             />
 
             <CtaBand

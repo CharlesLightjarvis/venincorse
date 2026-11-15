@@ -65,7 +65,7 @@ const sessions: SessionItem[] = [
         type: 'Cohorte A1',
         title: 'Parcours A1 — Premiers pas : cohorte de janvier',
         description:
-            '60 heures pour poser les fondations, de zéro à ta première vraie conversation. Un checkpoint à mi-parcours, un objectif clair à la fin.',
+            '60 heures pour poser les fondations, de zéro à ta première vraie conversation. Un suivi après chaque séance, un objectif clair à la fin.',
         country: '100 % visio',
         city: 'En ligne',
         startDate: '11 janvier 2027',

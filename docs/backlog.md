@@ -7,7 +7,6 @@ Points connus, non bloquants pour démarrer, à reprendre après la mise en lign
 Voir [course-enrollment.md](course-enrollment.md) pour ce qui existe.
 
 - **Replays** des séances de groupe (annoncés dans le marketing : « Replay disponible 30 jours »), à retirer du site ou à construire.
-- **Checkpoints** : les 2 bilans oral et écrit par niveau annoncés dans le marketing.
 - **Changement de groupe** en cours de route (déménagement, horaires) sans annuler l’inscription.
 - **Crédit du cours d’essai** (39 € déduits d’un parcours sous 7 jours), annoncé dans le marketing : à construire ou à retirer des pages.
 - **Plusieurs professeurs** : rattacher chaque groupe à un professeur.

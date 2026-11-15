@@ -1,6 +1,6 @@
-import { Head, Link, router, setLayoutProps } from "@inertiajs/react";
-import type { ColumnDef } from "@tanstack/react-table";
-import { useState } from "react";
+import { Head, Link, router, setLayoutProps } from '@inertiajs/react';
+import type { ColumnDef } from '@tanstack/react-table';
+import { useState } from 'react';
 import {
     ArrowLeft,
     CalendarDays,
@@ -9,28 +9,32 @@ import {
     Clock,
     CreditCard,
     Grid,
+    Notebook,
+    NoteText,
+    ReceiptText,
     Users,
     Video,
-} from "reicon-react";
-import { CoursePlanningCalendar } from "@/components/course-planning-calendar";
-import { DataTable } from "@/components/data-table";
-import { DataTableColumnHeader } from "@/components/data-table-column-header";
-import { TrialInfoCard } from "@/components/trial-info-card";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+} from 'reicon-react';
+import { CoursePlanningCalendar } from '@/components/course-planning-calendar';
+import { DataTable } from '@/components/data-table';
+import { DataTableColumnHeader } from '@/components/data-table-column-header';
+import { PrintableFrame } from '@/components/printable-frame';
+import { StudentAttendanceTable } from '@/components/student-attendance-table';
+import { TrialInfoCard } from '@/components/trial-info-card';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
     Empty,
     EmptyDescription,
     EmptyHeader,
     EmptyMedia,
     EmptyTitle,
-} from "@/components/ui/empty";
-import { Spinner } from "@/components/ui/spinner";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useUserTimezone } from "@/hooks/use-browser-timezone";
+} from '@/components/ui/empty';
+import { Spinner } from '@/components/ui/spinner';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useUserTimezone } from '@/hooks/use-browser-timezone';
 import {
-    attendanceStatusLabels,
     describeRhythm,
     enrollmentStatusLabels,
     enrollmentStatusVariant,
@@ -39,18 +43,22 @@ import {
     type CourseEnrollment,
     type CourseInstallment,
     type CourseSession,
-    type CourseAttendanceStatus,
-} from "@/lib/course-cohorts";
-import { checkout as installmentCheckout } from "@/routes/course-installments";
-import { contact, courses } from "@/routes";
-import { checkout, index, show } from "@/routes/course-enrollments";
-import { sales } from "@/routes/legal";
-import { show as showManual } from "@/routes/course-manuals";
+} from '@/lib/course-cohorts';
+import { checkout as installmentCheckout } from '@/routes/course-installments';
+import { contact, courses } from '@/routes';
+import { checkout, index, show } from '@/routes/course-enrollments';
+import { sales } from '@/routes/legal';
+import { show as showManual } from '@/routes/course-manuals';
+import {
+    installment as installmentReceipt,
+    show as showReceipt,
+} from '@/routes/course-receipts';
+import { SessionNotesGrid } from './partials/session-notes-grid';
 
 type CourseManual = {
     id: number;
     part: number;
-    type: "kursbuch" | "arbeitsbuch";
+    type: 'kursbuch' | 'arbeitsbuch';
 };
 
 export default function ShowCourseEnrollment({
@@ -63,9 +71,10 @@ export default function ShowCourseEnrollment({
     const timezone = useUserTimezone();
     const [paying, setPaying] = useState(false);
     const [openManual, setOpenManual] = useState<CourseManual | null>(null);
+    const [openReceipt, setOpenReceipt] = useState<OpenReceipt | null>(null);
     const cohort = enrollment.cohort;
     const format = (value: string, options: Intl.DateTimeFormatOptions) =>
-        new Intl.DateTimeFormat("fr-FR", {
+        new Intl.DateTimeFormat('fr-FR', {
             timeZone: timezone,
             ...options,
         }).format(new Date(value));
@@ -102,7 +111,11 @@ export default function ShowCourseEnrollment({
                 new Date(right.starts_at).getTime() -
                 new Date(left.starts_at).getTime(),
         );
-    const confirmed = enrollment.status === "confirmed";
+    const sessionsWithNotes = startedSessions.filter(
+        (session) => session.summary || session.homework,
+    );
+    const latestNotes = sessionsWithNotes[0];
+    const confirmed = enrollment.status === 'confirmed';
     const withdrawalOpen =
         new Date(enrollment.withdrawal_ends_at).getTime() > now;
     // Each session can have its own link; the group's default link is the fallback.
@@ -115,7 +128,7 @@ export default function ShowCourseEnrollment({
 
     setLayoutProps({
         breadcrumbs: [
-            { title: "Mes parcours", href: index() },
+            { title: 'Mes parcours', href: index() },
             { title: cohort.level_label, href: show(enrollment.id) },
         ],
     });
@@ -152,15 +165,15 @@ export default function ShowCourseEnrollment({
                                 >
                                     <Video data-icon="inline-start" />
                                     {new Date(next.starts_at).getTime() <= now
-                                        ? "Rejoindre la séance en cours"
-                                        : "Rejoindre la prochaine séance"}
+                                        ? 'Rejoindre la séance en cours'
+                                        : 'Rejoindre la prochaine séance'}
                                 </a>
                             </Button>
                             <p className="text-sm text-muted-foreground">
-                                Séance {next.position} ·{" "}
+                                Séance {next.position} ·{' '}
                                 {format(next.starts_at, {
-                                    dateStyle: "long",
-                                    timeStyle: "short",
+                                    dateStyle: 'long',
+                                    timeStyle: 'short',
                                 })}
                             </p>
                         </div>
@@ -173,9 +186,9 @@ export default function ShowCourseEnrollment({
                     <AlertTitle>Paiement en attente</AlertTitle>
                     <AlertDescription>
                         <p>
-                            Ta place est réservée jusqu’à{" "}
+                            Ta place est réservée jusqu’à{' '}
                             {format(enrollment.expires_at, {
-                                timeStyle: "short",
+                                timeStyle: 'short',
                             })}
                             . Passé ce délai, elle est libérée.
                         </p>
@@ -200,7 +213,7 @@ export default function ShowCourseEnrollment({
                     </AlertDescription>
                 </Alert>
             )}
-            {enrollment.status === "processing" && (
+            {enrollment.status === 'processing' && (
                 <Alert>
                     <AlertDescription>
                         Ton paiement est en cours de vérification par ta banque.
@@ -209,7 +222,7 @@ export default function ShowCourseEnrollment({
                     </AlertDescription>
                 </Alert>
             )}
-            {enrollment.status === "payment_review" && (
+            {enrollment.status === 'payment_review' && (
                 <Alert>
                     <AlertDescription>
                         Ton paiement est bien reçu et demande une vérification
@@ -217,24 +230,24 @@ export default function ShowCourseEnrollment({
                     </AlertDescription>
                 </Alert>
             )}
-            {enrollment.status === "cancelled" && (
+            {enrollment.status === 'cancelled' && (
                 <Alert>
                     <AlertTitle>Inscription annulée</AlertTitle>
                     <AlertDescription>
-                        {enrollment.cancellation_reason}{" "}
+                        {enrollment.cancellation_reason}{' '}
                         {enrollment.refunded_cents > 0
-                            ? enrollment.payment_method === "stripe"
+                            ? enrollment.payment_method === 'stripe'
                                 ? `Remboursement : ${formatCoursePrice(enrollment.refunded_cents, enrollment.currency)}, sous quelques jours selon ta banque.`
                                 : `Remboursement : ${formatCoursePrice(enrollment.refunded_cents, enrollment.currency)}. L’école te contactera pour les modalités.`
-                            : "Aucun remboursement."}
+                            : 'Aucun remboursement.'}
                     </AlertDescription>
                 </Alert>
             )}
-            {enrollment.status === "refunded" && (
+            {enrollment.status === 'refunded' && (
                 <Alert>
                     <AlertDescription>
                         Ton paiement a été remboursé intégralement : le groupe
-                        n’avait plus de place.{" "}
+                        n’avait plus de place.{' '}
                         <Link
                             href={courses()}
                             className="font-medium text-primary underline underline-offset-4"
@@ -244,7 +257,7 @@ export default function ShowCourseEnrollment({
                     </AlertDescription>
                 </Alert>
             )}
-            {cohort.cancelled_at && enrollment.status !== "cancelled" && (
+            {cohort.cancelled_at && enrollment.status !== 'cancelled' && (
                 <Alert variant="destructive">
                     <AlertTitle>Groupe annulé</AlertTitle>
                     <AlertDescription>
@@ -252,12 +265,12 @@ export default function ShowCourseEnrollment({
                             Ton professeur a annulé ce groupe
                             {cohort.cancellation_reason
                                 ? ` : ${cohort.cancellation_reason}`
-                                : "."}
+                                : '.'}
                         </p>
                         <p className="mt-1">
                             Les séances à venir n’ont pas lieu. Si tu étais
                             inscrit, l’école te contactera au sujet de ton
-                            remboursement.{" "}
+                            remboursement.{' '}
                             <Link
                                 href={courses()}
                                 className="font-medium underline underline-offset-4"
@@ -272,7 +285,7 @@ export default function ShowCourseEnrollment({
             <Tabs defaultValue="overview" className="gap-6">
                 <TabsList
                     aria-label="Sections du parcours"
-                    className="grid h-auto w-full grid-cols-2 gap-1 p-1 sm:grid-cols-5"
+                    className="grid h-auto w-full grid-cols-2 gap-1 p-1 sm:grid-cols-3 lg:grid-cols-6"
                 >
                     <TabsTrigger
                         value="overview"
@@ -309,6 +322,18 @@ export default function ShowCourseEnrollment({
                         <CalendarDays aria-hidden="true" />
                         Planning
                     </TabsTrigger>
+                    <TabsTrigger
+                        value="homework"
+                        className="h-auto min-h-9 py-2"
+                    >
+                        <Notebook aria-hidden="true" />
+                        Devoirs
+                        {sessionsWithNotes.length > 0 && (
+                            <Badge variant="secondary">
+                                {sessionsWithNotes.length}
+                            </Badge>
+                        )}
+                    </TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="overview" className="flex flex-col gap-6">
@@ -316,14 +341,14 @@ export default function ShowCourseEnrollment({
                         <TrialInfoCard
                             icon={CalendarDays}
                             label="Dates"
-                            value={`Du ${format(cohort.starts_at, { day: "numeric", month: "short" })}`}
-                            caption={`Au ${format(cohort.ends_at, { day: "numeric", month: "long", year: "numeric" })}`}
+                            value={`Du ${format(cohort.starts_at, { day: 'numeric', month: 'short' })}`}
+                            caption={`Au ${format(cohort.ends_at, { day: 'numeric', month: 'long', year: 'numeric' })}`}
                         />
                         <TrialInfoCard
                             icon={Clock}
                             label="Horaires"
                             value={format(cohort.starts_at, {
-                                timeStyle: "short",
+                                timeStyle: 'short',
                             })}
                             caption={`${describeRhythm(cohort)} (${timezone})`}
                         />
@@ -333,13 +358,13 @@ export default function ShowCourseEnrollment({
                             value={
                                 next
                                     ? format(next.starts_at, {
-                                          weekday: "short",
-                                          day: "numeric",
-                                          month: "short",
+                                          weekday: 'short',
+                                          day: 'numeric',
+                                          month: 'short',
                                       })
-                                    : "Parcours terminé"
+                                    : 'Parcours terminé'
                             }
-                            caption={`${done} séance${done > 1 ? "s" : ""} suivie${done > 1 ? "s" : ""} sur ${sessions.length}`}
+                            caption={`${done} séance${done > 1 ? 's' : ''} suivie${done > 1 ? 's' : ''} sur ${sessions.length}`}
                         />
                         <TrialInfoCard
                             icon={CreditCard}
@@ -349,82 +374,163 @@ export default function ShowCourseEnrollment({
                                 enrollment.currency,
                             )}
                             caption={
-                                enrollment.payment_plan === "installments"
-                                    ? `En ${enrollment.installments?.length || 3} fois · ${enrollment.installments?.filter((item) => item.status === "paid").length ?? 0} échéance(s) réglée(s)`
+                                enrollment.payment_plan === 'installments'
+                                    ? `En ${enrollment.installments?.length || 3} fois · ${enrollment.installments?.filter((item) => item.status === 'paid').length ?? 0} échéance(s) réglée(s)`
                                     : enrollment.paid_at
-                                      ? `Payé le ${format(enrollment.paid_at, { day: "numeric", month: "long" })}`
-                                      : "Paiement en une fois"
+                                      ? `Payé le ${format(enrollment.paid_at, { day: 'numeric', month: 'long' })}`
+                                      : 'Paiement en une fois'
                             }
                         />
                     </div>
 
-                    {confirmed && !hasMeetingUrl && (
-                        <p className="text-sm text-muted-foreground">
-                            Ton professeur ajoutera les liens de visio avant les
-                            séances.
-                        </p>
+                    {confirmed &&
+                        next &&
+                        !cohort.cancelled_at &&
+                        !hasMeetingUrl && (
+                            <p className="text-sm text-muted-foreground">
+                                Ton professeur ajoutera les liens de visio avant
+                                les séances.
+                            </p>
+                        )}
+
+                    {latestNotes && (
+                        <section className="flex flex-col gap-4 rounded-lg border border-border p-5">
+                            <div>
+                                <h2 className="font-semibold">
+                                    Dernière séance · séance{' '}
+                                    {latestNotes.position}
+                                </h2>
+                                <p className="text-sm text-muted-foreground">
+                                    {format(latestNotes.starts_at, {
+                                        dateStyle: 'long',
+                                    })}
+                                    . Retrouve toutes les séances dans l’onglet
+                                    Devoirs.
+                                </p>
+                            </div>
+                            <div className="grid gap-4 sm:grid-cols-2">
+                                {latestNotes.summary && (
+                                    <div className="flex flex-col gap-1">
+                                        <h3 className="flex items-center gap-2 text-sm font-medium">
+                                            <NoteText
+                                                className="size-4"
+                                                aria-hidden="true"
+                                            />
+                                            Ce qui a été vu
+                                        </h3>
+                                        <p className="text-sm break-words whitespace-pre-line text-muted-foreground">
+                                            {latestNotes.summary}
+                                        </p>
+                                    </div>
+                                )}
+                                {latestNotes.homework && (
+                                    <div className="flex flex-col gap-1">
+                                        <h3 className="flex items-center gap-2 text-sm font-medium">
+                                            <Notebook
+                                                className="size-4"
+                                                aria-hidden="true"
+                                            />
+                                            Devoirs
+                                        </h3>
+                                        <p className="text-sm break-words whitespace-pre-line text-muted-foreground">
+                                            {latestNotes.homework}
+                                        </p>
+                                    </div>
+                                )}
+                            </div>
+                        </section>
                     )}
                 </TabsContent>
 
                 <TabsContent value="payment" className="flex flex-col gap-6">
-                    <div>
-                        <h2 className="font-semibold">Paiement</h2>
-                        <p className="text-sm text-muted-foreground">
-                            Retrouve le détail de ton paiement et de tes
-                            échéances.
-                        </p>
-                    </div>
-                    {enrollment.payment_plan === "installments" &&
-                        (enrollment.installments ?? []).length > 0 && (
-                            <InstallmentSchedule enrollment={enrollment} />
-                        )}
-
-                    {enrollment.payment_plan !== "installments" && (
-                        <SinglePaymentTable
-                            enrollment={enrollment}
-                            formatDate={format}
+                    {openReceipt ? (
+                        <PrintableFrame
+                            src={openReceipt.url}
+                            title={openReceipt.title}
+                            onBack={() => setOpenReceipt(null)}
+                            backLabel="Retour au paiement"
                         />
-                    )}
+                    ) : (
+                        <>
+                            <div>
+                                <h2 className="font-semibold">Paiement</h2>
+                                <p className="text-sm text-muted-foreground">
+                                    Retrouve le détail de ton paiement et de tes
+                                    échéances.
+                                </p>
+                            </div>
+                            {enrollment.payment_plan === 'installments' &&
+                                (enrollment.installments ?? []).length > 0 && (
+                                    <InstallmentSchedule
+                                        enrollment={enrollment}
+                                        onOpenReceipt={(receipt) =>
+                                            window.open(
+                                                receipt.url,
+                                                '_blank',
+                                                'noopener,noreferrer',
+                                            )
+                                        }
+                                    />
+                                )}
 
-                    {confirmed && (
-                        <p className="text-sm text-muted-foreground">
-                            {withdrawalOpen ? (
-                                <>
-                                    Tu peux te rétracter jusqu’au{" "}
-                                    {format(enrollment.withdrawal_ends_at, {
-                                        dateStyle: "long",
-                                    })}{" "}
-                                    en{" "}
+                            {enrollment.payment_plan !== 'installments' && (
+                                <SinglePaymentTable
+                                    enrollment={enrollment}
+                                    formatDate={format}
+                                    onOpenReceipt={(receipt) =>
+                                        window.open(
+                                            receipt.url,
+                                            '_blank',
+                                            'noopener,noreferrer',
+                                        )
+                                    }
+                                />
+                            )}
+
+                            {confirmed && (
+                                <p className="text-sm text-muted-foreground">
+                                    {withdrawalOpen ? (
+                                        <>
+                                            Tu peux te rétracter jusqu’au{' '}
+                                            {format(
+                                                enrollment.withdrawal_ends_at,
+                                                {
+                                                    dateStyle: 'long',
+                                                },
+                                            )}{' '}
+                                            en{' '}
+                                            <Link
+                                                href={contact()}
+                                                className="font-medium text-primary underline underline-offset-4"
+                                            >
+                                                nous écrivant
+                                            </Link>
+                                            . Si le parcours a commencé, seule
+                                            la part non suivie est remboursée.
+                                        </>
+                                    ) : (
+                                        <>
+                                            Le délai de rétractation est terminé
+                                            : l’inscription n’est plus
+                                            remboursable. Une question ?{' '}
+                                            <Link
+                                                href={contact()}
+                                                className="font-medium text-primary underline underline-offset-4"
+                                            >
+                                                Contacte-nous
+                                            </Link>
+                                            .
+                                        </>
+                                    )}{' '}
                                     <Link
-                                        href={contact()}
-                                        className="font-medium text-primary underline underline-offset-4"
+                                        href={sales()}
+                                        className="underline underline-offset-4"
                                     >
-                                        nous écrivant
+                                        Voir les conditions
                                     </Link>
-                                    . Si le parcours a commencé, seule la part
-                                    non suivie est remboursée.
-                                </>
-                            ) : (
-                                <>
-                                    Le délai de rétractation est terminé :
-                                    l’inscription n’est plus remboursable. Une
-                                    question ?{" "}
-                                    <Link
-                                        href={contact()}
-                                        className="font-medium text-primary underline underline-offset-4"
-                                    >
-                                        Contacte-nous
-                                    </Link>
-                                    .
-                                </>
-                            )}{" "}
-                            <Link
-                                href={sales()}
-                                className="underline underline-offset-4"
-                            >
-                                Voir les conditions
-                            </Link>
-                        </p>
+                                </p>
+                            )}
+                        </>
                     )}
                 </TabsContent>
 
@@ -441,9 +547,9 @@ export default function ShowCourseEnrollment({
                                 </div>
                                 <Badge variant="outline">
                                     {startedSessions.length} séance
-                                    {startedSessions.length > 1 ? "s" : ""}{" "}
+                                    {startedSessions.length > 1 ? 's' : ''}{' '}
                                     commencée
-                                    {startedSessions.length > 1 ? "s" : ""}
+                                    {startedSessions.length > 1 ? 's' : ''}
                                 </Badge>
                             </div>
                             {startedSessions.length === 0 ? (
@@ -499,9 +605,9 @@ export default function ShowCourseEnrollment({
                                         Retour aux manuels
                                     </Button>
                                     <h2 className="font-semibold">
-                                        {openManual.type === "kursbuch"
-                                            ? "Kursbuch"
-                                            : "Arbeitsbuch"}{" "}
+                                        {openManual.type === 'kursbuch'
+                                            ? 'Kursbuch'
+                                            : 'Arbeitsbuch'}{' '}
                                         · {cohort.level.toUpperCase()}.
                                         {openManual.part}
                                     </h2>
@@ -552,10 +658,10 @@ export default function ShowCourseEnrollment({
                                         >
                                             <div>
                                                 <h3 className="font-medium">
-                                                    {manual.type === "kursbuch"
-                                                        ? "Kursbuch"
-                                                        : "Arbeitsbuch"}{" "}
-                                                    ·{" "}
+                                                    {manual.type === 'kursbuch'
+                                                        ? 'Kursbuch'
+                                                        : 'Arbeitsbuch'}{' '}
+                                                    ·{' '}
                                                     {cohort.level.toUpperCase()}
                                                     .{manual.part}
                                                 </h3>
@@ -566,17 +672,57 @@ export default function ShowCourseEnrollment({
                                             <Button
                                                 variant="outline"
                                                 size="sm"
-                                                onClick={() =>
-                                                    setOpenManual(manual)
-                                                }
+                                                asChild
                                             >
-                                                Ouvrir le PDF
+                                                <a
+                                                    href={showManual.url({
+                                                        enrollment:
+                                                            enrollment.id,
+                                                        manual: manual.id,
+                                                    })}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                >
+                                                    Ouvrir le PDF
+                                                </a>
                                             </Button>
                                         </div>
                                     ))}
                                 </div>
                             )}
                         </>
+                    )}
+                </TabsContent>
+
+                <TabsContent value="homework" className="flex flex-col gap-4">
+                    <div>
+                        <h2 className="font-semibold">Résumés et devoirs</h2>
+                        <p className="text-sm text-muted-foreground">
+                            Après chaque séance, ton professeur note ce qui a
+                            été vu et les exercices à faire. La plus récente est
+                            en haut.
+                        </p>
+                    </div>
+                    {sessionsWithNotes.length === 0 ? (
+                        <Empty className="border">
+                            <EmptyHeader>
+                                <EmptyMedia variant="icon">
+                                    <Notebook aria-hidden="true" />
+                                </EmptyMedia>
+                                <EmptyTitle>
+                                    Aucun devoir pour l’instant
+                                </EmptyTitle>
+                                <EmptyDescription>
+                                    Les résumés et devoirs apparaîtront ici
+                                    après les séances.
+                                </EmptyDescription>
+                            </EmptyHeader>
+                        </Empty>
+                    ) : (
+                        <SessionNotesGrid
+                            sessions={sessionsWithNotes}
+                            formatDate={format}
+                        />
                     )}
                 </TabsContent>
 
@@ -615,133 +761,37 @@ export default function ShowCourseEnrollment({
     );
 }
 
-function StudentAttendanceTable({
-    sessions,
-    attendances,
-    formatDate,
-}: {
-    sessions: CourseSession[];
-    attendances: Map<number, CourseAttendanceStatus>;
-    formatDate: (value: string, options: Intl.DateTimeFormatOptions) => string;
-}) {
-    const columns: ColumnDef<CourseSession>[] = [
-        {
-            accessorKey: "position",
-            header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="Séance" />
-            ),
-            cell: ({ row }) => (
-                <span className="font-medium">
-                    Séance {row.original.position}
-                </span>
-            ),
-            meta: { label: "Séance" },
-        },
-        {
-            accessorKey: "starts_at",
-            header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="Date" />
-            ),
-            cell: ({ row }) =>
-                formatDate(row.original.starts_at, { dateStyle: "long" }),
-            meta: { label: "Date" },
-        },
-        {
-            id: "time",
-            accessorFn: (session) => session.starts_at,
-            header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="Heure" />
-            ),
-            cell: ({ row }) =>
-                formatDate(row.original.starts_at, { timeStyle: "short" }),
-            meta: { label: "Heure" },
-        },
-        {
-            accessorKey: "duration_minutes",
-            header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="Durée" />
-            ),
-            cell: ({ row }) =>
-                `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(row.original.duration_minutes / 60)} h`,
-            meta: { label: "Durée" },
-        },
-        {
-            id: "status",
-            accessorFn: (session) => attendances.get(session.id) ?? "pending",
-            header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="Présence" />
-            ),
-            cell: ({ row }) => {
-                const status = attendances.get(row.original.id);
-                return (
-                    <Badge
-                        variant={
-                            status === "absent"
-                                ? "destructive"
-                                : status
-                                  ? "outline"
-                                  : "secondary"
-                        }
-                    >
-                        {status
-                            ? attendanceStatusLabels[status]
-                            : "Appel en attente"}
-                    </Badge>
-                );
-            },
-            filterFn: (row, id, value: string[]) =>
-                value.includes(String(row.getValue(id))),
-            meta: { label: "Présence" },
-        },
-    ];
+type OpenReceipt = { url: string; title: string };
 
+function ReceiptButton({ onClick }: { onClick: () => void }) {
     return (
-        <DataTable
-            columns={columns}
-            data={sessions}
-            facetedFilters={[
-                {
-                    columnId: "status",
-                    title: "Présence",
-                    options: [
-                        {
-                            value: "present",
-                            label: attendanceStatusLabels.present,
-                        },
-                        {
-                            value: "absent",
-                            label: attendanceStatusLabels.absent,
-                        },
-                        {
-                            value: "excused",
-                            label: attendanceStatusLabels.excused,
-                        },
-                        { value: "pending", label: "Appel en attente" },
-                    ],
-                },
-            ]}
-        />
+        <Button size="sm" variant="outline" onClick={onClick}>
+            <ReceiptText data-icon="inline-start" />
+            Reçu
+        </Button>
     );
 }
 
 function SinglePaymentTable({
     enrollment,
     formatDate,
+    onOpenReceipt,
 }: {
     enrollment: CourseEnrollment;
     formatDate: (value: string, options: Intl.DateTimeFormatOptions) => string;
+    onOpenReceipt: (receipt: OpenReceipt) => void;
 }) {
     const columns: ColumnDef<CourseEnrollment>[] = [
         {
-            id: "payment",
-            header: "Paiement",
+            id: 'payment',
+            header: 'Paiement',
             cell: () => (
                 <span className="font-medium">Paiement en une fois</span>
             ),
-            meta: { label: "Paiement" },
+            meta: { label: 'Paiement' },
         },
         {
-            accessorKey: "amount_cents",
+            accessorKey: 'amount_cents',
             header: ({ column }) => (
                 <DataTableColumnHeader column={column} title="Montant" />
             ),
@@ -750,46 +800,46 @@ function SinglePaymentTable({
                     row.original.amount_cents,
                     row.original.currency,
                 ),
-            meta: { label: "Montant" },
+            meta: { label: 'Montant' },
         },
         {
-            accessorKey: "payment_method",
+            accessorKey: 'payment_method',
             header: ({ column }) => (
                 <DataTableColumnHeader column={column} title="Mode" />
             ),
             cell: ({ row }) => paymentMethodLabels[row.original.payment_method],
-            meta: { label: "Mode" },
+            meta: { label: 'Mode' },
         },
         {
-            accessorKey: "paid_at",
+            accessorKey: 'paid_at',
             header: ({ column }) => (
                 <DataTableColumnHeader column={column} title="Date" />
             ),
             cell: ({ row }) =>
                 row.original.paid_at
-                    ? formatDate(row.original.paid_at, { dateStyle: "long" })
-                    : "—",
-            meta: { label: "Date" },
+                    ? formatDate(row.original.paid_at, { dateStyle: 'long' })
+                    : '—',
+            meta: { label: 'Date' },
         },
         {
-            id: "status",
-            header: "Statut",
+            id: 'status',
+            header: 'Statut',
             cell: ({ row }) => (
-                <Badge variant={row.original.paid_at ? "default" : "secondary"}>
-                    {row.original.payment_method === "offer"
-                        ? "Offert"
+                <Badge variant={row.original.paid_at ? 'default' : 'secondary'}>
+                    {row.original.payment_method === 'offer'
+                        ? 'Offert'
                         : row.original.paid_at
-                          ? "Payé"
-                          : row.original.status === "processing" ||
-                              row.original.status === "payment_review"
-                            ? "En vérification"
-                            : "Non payé"}
+                          ? 'Payé'
+                          : row.original.status === 'processing' ||
+                              row.original.status === 'payment_review'
+                            ? 'En vérification'
+                            : 'Non payé'}
                 </Badge>
             ),
-            meta: { label: "Statut" },
+            meta: { label: 'Statut' },
         },
         {
-            accessorKey: "refunded_cents",
+            accessorKey: 'refunded_cents',
             header: ({ column }) => (
                 <DataTableColumnHeader column={column} title="Remboursement" />
             ),
@@ -799,44 +849,68 @@ function SinglePaymentTable({
                           row.original.refunded_cents,
                           row.original.currency,
                       )
-                    : "—",
-            meta: { label: "Remboursement" },
+                    : '—',
+            meta: { label: 'Remboursement' },
+        },
+        {
+            id: 'actions',
+            header: () => <span className="sr-only">Actions</span>,
+            cell: ({ row }) =>
+                row.original.has_receipt ? (
+                    <ReceiptButton
+                        onClick={() =>
+                            onOpenReceipt({
+                                url: showReceipt.url(row.original.id),
+                                title: 'Reçu de paiement',
+                            })
+                        }
+                    />
+                ) : null,
+            enableSorting: false,
+            enableHiding: false,
+            meta: { label: 'Actions' },
         },
     ];
 
     return <DataTable columns={columns} data={[enrollment]} />;
 }
 
-const installmentLabels: Record<CourseInstallment["status"], string> = {
-    scheduled: "À venir",
-    failed: "Échec du prélèvement",
-    paid: "Réglée",
-    cancelled: "Annulée",
+const installmentLabels: Record<CourseInstallment['status'], string> = {
+    scheduled: 'À venir',
+    failed: 'Échec du prélèvement',
+    paid: 'Réglée',
+    cancelled: 'Annulée',
 };
 
 const installmentVariants: Record<
-    CourseInstallment["status"],
-    "default" | "secondary" | "outline" | "destructive"
+    CourseInstallment['status'],
+    'default' | 'secondary' | 'outline' | 'destructive'
 > = {
-    scheduled: "secondary",
-    failed: "destructive",
-    paid: "default",
-    cancelled: "outline",
+    scheduled: 'secondary',
+    failed: 'destructive',
+    paid: 'default',
+    cancelled: 'outline',
 };
 
-function InstallmentSchedule({ enrollment }: { enrollment: CourseEnrollment }) {
+function InstallmentSchedule({
+    enrollment,
+    onOpenReceipt,
+}: {
+    enrollment: CourseEnrollment;
+    onOpenReceipt: (receipt: OpenReceipt) => void;
+}) {
     const timezone = useUserTimezone();
     const [payingId, setPayingId] = useState<number | null>(null);
     const installments = enrollment.installments ?? [];
     const date = (value: string) =>
-        new Intl.DateTimeFormat("fr-FR", {
+        new Intl.DateTimeFormat('fr-FR', {
             timeZone: timezone,
-            dateStyle: "long",
+            dateStyle: 'long',
         }).format(new Date(value));
-    const failed = installments.find((item) => item.status === "failed");
+    const failed = installments.find((item) => item.status === 'failed');
     const columns: ColumnDef<CourseInstallment>[] = [
         {
-            accessorKey: "position",
+            accessorKey: 'position',
             header: ({ column }) => (
                 <DataTableColumnHeader column={column} title="Échéance" />
             ),
@@ -845,10 +919,10 @@ function InstallmentSchedule({ enrollment }: { enrollment: CourseEnrollment }) {
                     Échéance {row.original.position}
                 </span>
             ),
-            meta: { label: "Échéance" },
+            meta: { label: 'Échéance' },
         },
         {
-            accessorKey: "amount_cents",
+            accessorKey: 'amount_cents',
             header: ({ column }) => (
                 <DataTableColumnHeader column={column} title="Montant" />
             ),
@@ -857,10 +931,10 @@ function InstallmentSchedule({ enrollment }: { enrollment: CourseEnrollment }) {
                     row.original.amount_cents,
                     enrollment.currency,
                 ),
-            meta: { label: "Montant" },
+            meta: { label: 'Montant' },
         },
         {
-            accessorKey: "due_at",
+            accessorKey: 'due_at',
             header: ({ column }) => (
                 <DataTableColumnHeader column={column} title="Date" />
             ),
@@ -868,10 +942,10 @@ function InstallmentSchedule({ enrollment }: { enrollment: CourseEnrollment }) {
                 row.original.paid_at
                     ? `Réglée le ${date(row.original.paid_at)}`
                     : `Prévue le ${date(row.original.due_at)}`,
-            meta: { label: "Date" },
+            meta: { label: 'Date' },
         },
         {
-            accessorKey: "status",
+            accessorKey: 'status',
             header: ({ column }) => (
                 <DataTableColumnHeader column={column} title="Statut" />
             ),
@@ -882,13 +956,29 @@ function InstallmentSchedule({ enrollment }: { enrollment: CourseEnrollment }) {
             ),
             filterFn: (row, id, value: string[]) =>
                 value.includes(String(row.getValue(id))),
-            meta: { label: "Statut" },
+            meta: { label: 'Statut' },
         },
         {
-            id: "actions",
+            id: 'actions',
             header: () => <span className="sr-only">Actions</span>,
             cell: ({ row }) => {
                 const installment = row.original;
+                if (installment.has_receipt) {
+                    return (
+                        <ReceiptButton
+                            onClick={() =>
+                                onOpenReceipt({
+                                    url: installmentReceipt.url({
+                                        enrollment: enrollment.id,
+                                        installment: installment.id,
+                                    }),
+                                    title: `Reçu · échéance ${installment.position}`,
+                                })
+                            }
+                        />
+                    );
+                }
+
                 return installment.can_pay ? (
                     <Button
                         size="sm"
@@ -913,7 +1003,7 @@ function InstallmentSchedule({ enrollment }: { enrollment: CourseEnrollment }) {
             },
             enableSorting: false,
             enableHiding: false,
-            meta: { label: "Actions" },
+            meta: { label: 'Actions' },
         },
     ];
 
@@ -927,7 +1017,7 @@ function InstallmentSchedule({ enrollment }: { enrollment: CourseEnrollment }) {
                     <AlertDescription>
                         {failed.next_attempt_at
                             ? `Nouvelle tentative automatique le ${date(failed.next_attempt_at)}. Tu peux aussi la régler dès maintenant.`
-                            : "Règle-la dès maintenant pour garder ta place dans le groupe."}
+                            : 'Règle-la dès maintenant pour garder ta place dans le groupe.'}
                     </AlertDescription>
                 </Alert>
             )}
@@ -935,7 +1025,7 @@ function InstallmentSchedule({ enrollment }: { enrollment: CourseEnrollment }) {
                 <div className="flex items-center justify-between gap-3">
                     <h3 className="font-medium">Échéancier</h3>
                     <span className="text-sm text-muted-foreground">
-                        Total{" "}
+                        Total{' '}
                         {formatCoursePrice(
                             enrollment.amount_cents,
                             enrollment.currency,
@@ -947,15 +1037,15 @@ function InstallmentSchedule({ enrollment }: { enrollment: CourseEnrollment }) {
                     data={installments}
                     facetedFilters={[
                         {
-                            columnId: "status",
-                            title: "Statut",
+                            columnId: 'status',
+                            title: 'Statut',
                             options: (
                                 [
-                                    "scheduled",
-                                    "failed",
-                                    "paid",
-                                    "cancelled",
-                                ] as CourseInstallment["status"][]
+                                    'scheduled',
+                                    'failed',
+                                    'paid',
+                                    'cancelled',
+                                ] as CourseInstallment['status'][]
                             ).map((status) => ({
                                 value: status,
                                 label: installmentLabels[status],

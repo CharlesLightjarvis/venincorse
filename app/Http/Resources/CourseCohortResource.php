@@ -11,9 +11,15 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 final class CourseCohortResource extends JsonResource
 {
-    /** @param bool $showSessionMeetingUrls Exposes each session's own link (teacher, or enrolled student). */
-    public function __construct(mixed $resource, private readonly bool $showSessionMeetingUrls = false)
-    {
+    /**
+     * @param  bool  $showSessionMeetingUrls  Exposes each session's own link (teacher, or enrolled student).
+     * @param  bool  $showSessionNotes  Exposes each session's summary and homework (teacher, or confirmed student).
+     */
+    public function __construct(
+        mixed $resource,
+        private readonly bool $showSessionMeetingUrls = false,
+        private readonly bool $showSessionNotes = false,
+    ) {
         parent::__construct($resource);
     }
 
@@ -21,6 +27,7 @@ final class CourseCohortResource extends JsonResource
     {
         $isManager = $request->user()?->can(PermissionEnum::ManageCourses->value) ?? false;
         $showMeetingUrls = $this->showSessionMeetingUrls || $isManager;
+        $showNotes = $this->showSessionNotes || $isManager;
 
         return [
             'id' => $this->id,
@@ -53,6 +60,8 @@ final class CourseCohortResource extends JsonResource
                 'meeting_url' => $showMeetingUrls ? $session->meeting_url : null,
                 'cancelled_at' => $session->cancelled_at?->toIso8601String(),
                 'cancellation_reason' => $session->cancellation_reason,
+                'summary' => $showNotes ? $session->summary : null,
+                'homework' => $showNotes ? $session->homework : null,
                 'attendances' => $isManager && $session->relationLoaded('attendances')
                     ? $session->attendances->map(fn ($attendance): array => [
                         'enrollment_id' => $attendance->course_enrollment_id,

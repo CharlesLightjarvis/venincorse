@@ -5,7 +5,7 @@ import { Plus } from 'reicon-react';
 const faqs = [
     {
         question: 'Comment se déroule un parcours ?',
-        answer: 'Chaque parcours couvre un niveau complet en 60 heures, divisé en deux sous-niveaux de 30 heures. Tu suis deux à trois séances par semaine en visio, et chaque sous-niveau se termine par un checkpoint oral et écrit.',
+        answer: 'Chaque parcours couvre un niveau complet en 60 heures, divisé en deux sous-niveaux de 30 heures. Tu suis deux à trois séances par semaine en visio, et après chaque séance ton professeur te laisse un résumé et tes devoirs.',
     },
     {
         question: 'Comment réserver ?',
@@ -33,7 +33,7 @@ const faqs = [
     },
     {
         question: 'Comment suis-je mes progrès ?',
-        answer: 'Après chaque séance, tu reçois un compte-rendu avec tes points forts et tes exercices. Tous les 30 heures, un checkpoint valide ta progression et prépare le sous-niveau suivant.',
+        answer: 'Après chaque séance, tu reçois par email le résumé de ce qui a été vu et tes devoirs, que tu retrouves aussi dans ton espace avec tes présences.',
     },
 ] as const;
 

@@ -9,7 +9,7 @@ import {
     type CourseAttendanceStudent,
     type CourseSession,
 } from '@/lib/course-cohorts';
-import { update as updateAttendance } from '@/routes/course-sessions/attendance';
+import { useSessionRoutes } from '@/lib/session-routes';
 
 type AttendanceCallProps = {
     session: CourseSession;
@@ -25,6 +25,7 @@ export function AttendanceCall({
     dateLabel,
     onDone,
 }: AttendanceCallProps) {
+    const routes = useSessionRoutes();
     const saved = new Map(
         (session.attendances ?? []).map((attendance) => [
             attendance.enrollment_id,
@@ -47,7 +48,7 @@ export function AttendanceCall({
     function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         router.put(
-            updateAttendance.url(session.id),
+            routes.attendance(session.id),
             { attendances: statuses },
             {
                 preserveScroll: true,
