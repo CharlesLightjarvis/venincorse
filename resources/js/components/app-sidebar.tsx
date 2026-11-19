@@ -5,6 +5,7 @@ import {
     CalendarDays,
     GraduationCap,
     Grid,
+    Lightbulb,
     Sliders,
     Users,
 } from 'reicon-react';
@@ -32,6 +33,8 @@ import { index as myExams } from '@/routes/exam-enrollments';
 import { edit as editAvailability } from '@/routes/trial-availability';
 import { index as manageTrials } from '@/routes/trial-management';
 import { index as myTrial } from '@/routes/trial-reservations';
+import { index as manageWorkshopCohorts } from '@/routes/workshop-cohorts';
+import { index as myWorkshops } from '@/routes/workshop-enrollments';
 
 export function AppSidebar() {
     const { auth } = usePage<{ auth: Auth }>().props;
@@ -57,6 +60,13 @@ export function AppSidebar() {
             icon: GraduationCap,
         });
     }
+    if (auth.can?.viewOwnWorkshops) {
+        mainNavItems.push({
+            title: 'Mes ateliers',
+            href: myWorkshops(),
+            icon: Lightbulb,
+        });
+    }
     if (auth.can?.viewAllTrials) {
         mainNavItems.push({
             title: 'Gestion des essais',
@@ -76,6 +86,13 @@ export function AppSidebar() {
             title: 'Prépas examen',
             href: manageExamCohorts(),
             icon: GraduationCap,
+        });
+    }
+    if (auth.can?.manageWorkshops) {
+        mainNavItems.push({
+            title: 'Ateliers',
+            href: manageWorkshopCohorts(),
+            icon: Lightbulb,
         });
     }
     if (auth.can?.manageAvailability) {

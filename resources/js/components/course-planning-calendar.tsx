@@ -375,10 +375,6 @@ function SessionPopover({
     });
     const meetingUrl = session.meeting_url || defaultMeetingUrl;
     const cancelled = Boolean(session.cancelled_at);
-    const started = start.getTime() <= Date.now();
-    const upcoming = start.getTime() > Date.now();
-    const attendanceRecords = session.attendances ?? [];
-    const dateLabel = `${date.charAt(0).toUpperCase()}${date.slice(1)} à ${time.format(start)}`;
     const width = Math.min(POPOVER_WIDTH, viewport.width - 2 * POPOVER_MARGIN);
     const place = anchor
         ? placeBeside(anchor, { width, height }, viewport)
@@ -513,77 +509,13 @@ function SessionPopover({
                 </div>
 
                 {canManage && (
-                    <div className="mt-3 flex flex-col gap-3 border-t border-border pt-3">
-                        <SessionMeetingLinkForm
-                            key={session.id}
+                    <div className="mt-3 border-t border-border pt-3">
+                        <SessionManagement
                             session={session}
                             defaultMeetingUrl={defaultMeetingUrl}
+                            students={students}
+                            timezone={timezone}
                         />
-                        {started && !cancelled && students.length > 0 && (
-                            <div className="flex flex-wrap items-start justify-between gap-3 border-t border-border pt-3">
-                                <div className="min-w-0 flex-1">
-                                    <p className="text-sm font-medium text-foreground">
-                                        Appel de la séance
-                                    </p>
-                                    <p className="text-xs text-muted-foreground">
-                                        {attendanceRecords.length === 0
-                                            ? 'Appel non fait'
-                                            : describeAttendance(
-                                                  attendanceRecords,
-                                              )}
-                                    </p>
-                                </div>
-                                <CourseSessionAttendanceDialog
-                                    key={`attendance-${session.id}`}
-                                    session={session}
-                                    students={students}
-                                    dateLabel={dateLabel}
-                                />
-                            </div>
-                        )}
-                        {!cancelled && (
-                            <div className="flex flex-wrap items-start justify-between gap-3 border-t border-border pt-3">
-                                <div className="min-w-0 flex-1">
-                                    <p className="text-sm font-medium text-foreground">
-                                        Résumé et devoirs
-                                    </p>
-                                    <p className="text-xs text-muted-foreground">
-                                        {session.summary || session.homework
-                                            ? 'Visibles par les élèves dans leur planning'
-                                            : 'Rien de partagé pour l’instant'}
-                                    </p>
-                                </div>
-                                <SessionNotesDialog
-                                    key={`notes-${session.id}`}
-                                    session={session}
-                                />
-                            </div>
-                        )}
-                        {upcoming && !cancelled && students.length > 0 && (
-                            <p className="border-t border-border pt-3 text-xs text-muted-foreground">
-                                L’appel sera disponible dès le début de la
-                                séance.
-                            </p>
-                        )}
-                        {upcoming && !cancelled && (
-                            <div className="flex flex-wrap gap-2 border-t border-border pt-3">
-                                <SessionRescheduleDialog
-                                    key={`reschedule-${session.id}`}
-                                    session={session}
-                                    timezone={timezone}
-                                />
-                                <SessionCancellationDialog
-                                    key={`cancel-${session.id}`}
-                                    session={session}
-                                />
-                            </div>
-                        )}
-                        {upcoming && cancelled && (
-                            <SessionRestoreButton
-                                key={`restore-${session.id}`}
-                                session={session}
-                            />
-                        )}
                     </div>
                 )}
 
@@ -621,6 +553,113 @@ function SessionPopover({
                     ))}
             </div>
         </>
+    );
+}
+
+/**
+ * What the teacher can do on one session: its visio link, the call, the summary and homework, moving, cancelling or
+ * restoring it. Shared by the planning calendar and the session lists of every offer.
+ */
+export function SessionManagement({
+    session,
+    defaultMeetingUrl,
+    students,
+    timezone,
+}: {
+    session: CoursePlanningSession;
+    defaultMeetingUrl: string | null;
+    students: CoursePlanningStudent[];
+    timezone: string;
+}) {
+    const start = new Date(session.starts_at);
+    const cancelled = Boolean(session.cancelled_at);
+    const started = start.getTime() <= Date.now();
+    const upcoming = !started;
+    const attendanceRecords = session.attendances ?? [];
+    const date = new Intl.DateTimeFormat('fr-FR', {
+        timeZone: timezone,
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+    }).format(start);
+    const time = new Intl.DateTimeFormat('fr-FR', {
+        timeZone: timezone,
+        hour: '2-digit',
+        minute: '2-digit',
+    }).format(start);
+    const dateLabel = `${date.charAt(0).toUpperCase()}${date.slice(1)} à ${time}`;
+
+    return (
+        <div className="flex flex-col gap-3">
+            <SessionMeetingLinkForm
+                key={session.id}
+                session={session}
+                defaultMeetingUrl={defaultMeetingUrl}
+            />
+            {started && !cancelled && students.length > 0 && (
+                <div className="flex flex-wrap items-start justify-between gap-3 border-t border-border pt-3">
+                    <div className="min-w-0 flex-1">
+                        <p className="text-sm font-medium text-foreground">
+                            Appel de la séance
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                            {attendanceRecords.length === 0
+                                ? 'Appel non fait'
+                                : describeAttendance(attendanceRecords)}
+                        </p>
+                    </div>
+                    <CourseSessionAttendanceDialog
+                        key={`attendance-${session.id}`}
+                        session={session}
+                        students={students}
+                        dateLabel={dateLabel}
+                    />
+                </div>
+            )}
+            {!cancelled && (
+                <div className="flex flex-wrap items-start justify-between gap-3 border-t border-border pt-3">
+                    <div className="min-w-0 flex-1">
+                        <p className="text-sm font-medium text-foreground">
+                            Résumé et devoirs
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                            {session.summary || session.homework
+                                ? 'Visibles par les élèves dans leur planning'
+                                : 'Rien de partagé pour l’instant'}
+                        </p>
+                    </div>
+                    <SessionNotesDialog
+                        key={`notes-${session.id}`}
+                        session={session}
+                    />
+                </div>
+            )}
+            {upcoming && !cancelled && students.length > 0 && (
+                <p className="border-t border-border pt-3 text-xs text-muted-foreground">
+                    L’appel sera disponible dès le début de la séance.
+                </p>
+            )}
+            {upcoming && !cancelled && (
+                <div className="flex flex-wrap gap-2 border-t border-border pt-3">
+                    <SessionRescheduleDialog
+                        key={`reschedule-${session.id}`}
+                        session={session}
+                        timezone={timezone}
+                    />
+                    <SessionCancellationDialog
+                        key={`cancel-${session.id}`}
+                        session={session}
+                    />
+                </div>
+            )}
+            {upcoming && cancelled && (
+                <SessionRestoreButton
+                    key={`restore-${session.id}`}
+                    session={session}
+                />
+            )}
+        </div>
     );
 }
 

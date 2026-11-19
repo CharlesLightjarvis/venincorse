@@ -2,7 +2,6 @@ import { Head, Link, router, setLayoutProps } from '@inertiajs/react';
 import type { ColumnDef } from '@tanstack/react-table';
 import { useState } from 'react';
 import {
-    ArrowLeft,
     CalendarDays,
     BookOpen,
     ClipboardCheck,
@@ -11,7 +10,6 @@ import {
     Grid,
     Notebook,
     NoteText,
-    ReceiptText,
     Users,
     Video,
 } from 'reicon-react';
@@ -19,7 +17,12 @@ import { CoursePlanningCalendar } from '@/components/course-planning-calendar';
 import { DataTable } from '@/components/data-table';
 import { DataTableColumnHeader } from '@/components/data-table-column-header';
 import { PrintableFrame } from '@/components/printable-frame';
+import {
+    ReceiptButton,
+    SinglePaymentTable,
+} from '@/components/single-payment-table';
 import { StudentAttendanceTable } from '@/components/student-attendance-table';
+import { FileTable } from '@/components/file-table';
 import { TrialInfoCard } from '@/components/trial-info-card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -39,7 +42,6 @@ import {
     enrollmentStatusLabels,
     enrollmentStatusVariant,
     formatCoursePrice,
-    paymentMethodLabels,
     type CourseEnrollment,
     type CourseInstallment,
     type CourseSession,
@@ -59,6 +61,9 @@ type CourseManual = {
     id: number;
     part: number;
     type: 'kursbuch' | 'arbeitsbuch';
+    original_name: string;
+    size: number;
+    updated_at: string;
 };
 
 export default function ShowCourseEnrollment({
@@ -70,7 +75,6 @@ export default function ShowCourseEnrollment({
 }) {
     const timezone = useUserTimezone();
     const [paying, setPaying] = useState(false);
-    const [openManual, setOpenManual] = useState<CourseManual | null>(null);
     const [openReceipt, setOpenReceipt] = useState<OpenReceipt | null>(null);
     const cohort = enrollment.cohort;
     const format = (value: string, options: Intl.DateTimeFormatOptions) =>
@@ -477,13 +481,7 @@ export default function ShowCourseEnrollment({
                                 <SinglePaymentTable
                                     enrollment={enrollment}
                                     formatDate={format}
-                                    onOpenReceipt={(receipt) =>
-                                        window.open(
-                                            receipt.url,
-                                            '_blank',
-                                            'noopener,noreferrer',
-                                        )
-                                    }
+                                    receiptUrl={(id) => showReceipt.url(id)}
                                 />
                             )}
 
@@ -592,105 +590,40 @@ export default function ShowCourseEnrollment({
                 </TabsContent>
 
                 <TabsContent value="manuals" className="flex flex-col gap-4">
-                    {openManual ? (
-                        <>
-                            <div className="flex flex-wrap items-center justify-between gap-3">
-                                <div className="flex items-center gap-3">
-                                    <Button
-                                        variant="outline"
-                                        size="sm"
-                                        onClick={() => setOpenManual(null)}
-                                    >
-                                        <ArrowLeft data-icon="inline-start" />
-                                        Retour aux manuels
-                                    </Button>
-                                    <h2 className="font-semibold">
-                                        {openManual.type === 'kursbuch'
-                                            ? 'Kursbuch'
-                                            : 'Arbeitsbuch'}{' '}
-                                        · {cohort.level.toUpperCase()}.
-                                        {openManual.part}
-                                    </h2>
-                                </div>
-                            </div>
-                            <iframe
-                                src={showManual.url({
-                                    enrollment: enrollment.id,
-                                    manual: openManual.id,
-                                })}
-                                title="Manuel PDF"
-                                className="h-[calc(100vh-12rem)] min-h-[32rem] w-full rounded-lg border border-border"
-                            />
-                        </>
+                    <div>
+                        <h2 className="font-semibold">Manuels du parcours</h2>
+                        <p className="text-sm text-muted-foreground">
+                            Retrouve ici les livres mis à disposition pour ton
+                            groupe.
+                        </p>
+                    </div>
+                    {manuals.length === 0 ? (
+                        <Empty className="border">
+                            <EmptyHeader>
+                                <EmptyMedia variant="icon">
+                                    <BookOpen aria-hidden="true" />
+                                </EmptyMedia>
+                                <EmptyTitle>Aucun manuel disponible</EmptyTitle>
+                                <EmptyDescription>
+                                    Les manuels apparaîtront ici lorsqu’ils
+                                    seront disponibles pour ton parcours.
+                                </EmptyDescription>
+                            </EmptyHeader>
+                        </Empty>
                     ) : (
-                        <>
-                            <div>
-                                <h2 className="font-semibold">
-                                    Manuels du parcours
-                                </h2>
-                                <p className="text-sm text-muted-foreground">
-                                    Retrouve ici les livres mis à disposition
-                                    pour ton groupe.
-                                </p>
-                            </div>
-                            {manuals.length === 0 ? (
-                                <Empty className="border">
-                                    <EmptyHeader>
-                                        <EmptyMedia variant="icon">
-                                            <BookOpen aria-hidden="true" />
-                                        </EmptyMedia>
-                                        <EmptyTitle>
-                                            Aucun manuel disponible
-                                        </EmptyTitle>
-                                        <EmptyDescription>
-                                            Les manuels apparaîtront ici
-                                            lorsqu’ils seront disponibles pour
-                                            ton parcours.
-                                        </EmptyDescription>
-                                    </EmptyHeader>
-                                </Empty>
-                            ) : (
-                                <div className="grid gap-4 sm:grid-cols-2">
-                                    {manuals.map((manual) => (
-                                        <div
-                                            key={manual.id}
-                                            className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-5"
-                                        >
-                                            <div>
-                                                <h3 className="font-medium">
-                                                    {manual.type === 'kursbuch'
-                                                        ? 'Kursbuch'
-                                                        : 'Arbeitsbuch'}{' '}
-                                                    ·{' '}
-                                                    {cohort.level.toUpperCase()}
-                                                    .{manual.part}
-                                                </h3>
-                                                <p className="text-sm text-muted-foreground">
-                                                    Document PDF
-                                                </p>
-                                            </div>
-                                            <Button
-                                                variant="outline"
-                                                size="sm"
-                                                asChild
-                                            >
-                                                <a
-                                                    href={showManual.url({
-                                                        enrollment:
-                                                            enrollment.id,
-                                                        manual: manual.id,
-                                                    })}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                >
-                                                    Ouvrir le PDF
-                                                </a>
-                                            </Button>
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
-                        </>
+                        <FileTable
+                            files={manuals.map((manual) => ({
+                                id: manual.id,
+                                name: `${manual.type === 'kursbuch' ? 'Kursbuch' : 'Arbeitsbuch'} · ${cohort.level.toUpperCase()}.${manual.part}`,
+                                original_name: manual.original_name,
+                                size: manual.size,
+                                updated_at: manual.updated_at,
+                                url: showManual.url({
+                                    enrollment: enrollment.id,
+                                    manual: manual.id,
+                                }),
+                            }))}
+                        />
                     )}
                 </TabsContent>
 
@@ -762,118 +695,6 @@ export default function ShowCourseEnrollment({
 }
 
 type OpenReceipt = { url: string; title: string };
-
-function ReceiptButton({ onClick }: { onClick: () => void }) {
-    return (
-        <Button size="sm" variant="outline" onClick={onClick}>
-            <ReceiptText data-icon="inline-start" />
-            Reçu
-        </Button>
-    );
-}
-
-function SinglePaymentTable({
-    enrollment,
-    formatDate,
-    onOpenReceipt,
-}: {
-    enrollment: CourseEnrollment;
-    formatDate: (value: string, options: Intl.DateTimeFormatOptions) => string;
-    onOpenReceipt: (receipt: OpenReceipt) => void;
-}) {
-    const columns: ColumnDef<CourseEnrollment>[] = [
-        {
-            id: 'payment',
-            header: 'Paiement',
-            cell: () => (
-                <span className="font-medium">Paiement en une fois</span>
-            ),
-            meta: { label: 'Paiement' },
-        },
-        {
-            accessorKey: 'amount_cents',
-            header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="Montant" />
-            ),
-            cell: ({ row }) =>
-                formatCoursePrice(
-                    row.original.amount_cents,
-                    row.original.currency,
-                ),
-            meta: { label: 'Montant' },
-        },
-        {
-            accessorKey: 'payment_method',
-            header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="Mode" />
-            ),
-            cell: ({ row }) => paymentMethodLabels[row.original.payment_method],
-            meta: { label: 'Mode' },
-        },
-        {
-            accessorKey: 'paid_at',
-            header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="Date" />
-            ),
-            cell: ({ row }) =>
-                row.original.paid_at
-                    ? formatDate(row.original.paid_at, { dateStyle: 'long' })
-                    : '—',
-            meta: { label: 'Date' },
-        },
-        {
-            id: 'status',
-            header: 'Statut',
-            cell: ({ row }) => (
-                <Badge variant={row.original.paid_at ? 'default' : 'secondary'}>
-                    {row.original.payment_method === 'offer'
-                        ? 'Offert'
-                        : row.original.paid_at
-                          ? 'Payé'
-                          : row.original.status === 'processing' ||
-                              row.original.status === 'payment_review'
-                            ? 'En vérification'
-                            : 'Non payé'}
-                </Badge>
-            ),
-            meta: { label: 'Statut' },
-        },
-        {
-            accessorKey: 'refunded_cents',
-            header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="Remboursement" />
-            ),
-            cell: ({ row }) =>
-                row.original.refunded_cents > 0
-                    ? formatCoursePrice(
-                          row.original.refunded_cents,
-                          row.original.currency,
-                      )
-                    : '—',
-            meta: { label: 'Remboursement' },
-        },
-        {
-            id: 'actions',
-            header: () => <span className="sr-only">Actions</span>,
-            cell: ({ row }) =>
-                row.original.has_receipt ? (
-                    <ReceiptButton
-                        onClick={() =>
-                            onOpenReceipt({
-                                url: showReceipt.url(row.original.id),
-                                title: 'Reçu de paiement',
-                            })
-                        }
-                    />
-                ) : null,
-            enableSorting: false,
-            enableHiding: false,
-            meta: { label: 'Actions' },
-        },
-    ];
-
-    return <DataTable columns={columns} data={[enrollment]} />;
-}
 
 const installmentLabels: Record<CourseInstallment['status'], string> = {
     scheduled: 'À venir',

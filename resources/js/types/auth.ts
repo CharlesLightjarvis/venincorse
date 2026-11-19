@@ -25,6 +25,9 @@ export type Auth = {
         manageExams: boolean;
         enrollInExams: boolean;
         viewOwnExams: boolean;
+        manageWorkshops: boolean;
+        enrollInWorkshops: boolean;
+        viewOwnWorkshops: boolean;
     };
 };
 

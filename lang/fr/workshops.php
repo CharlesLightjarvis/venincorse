@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'product_name' => 'Atelier :title - :format',
+    'cohort_unavailable' => 'Ce groupe n’est plus disponible : il est complet, fermé ou déjà commencé. Choisis-en un autre.',
+    'already_enrolled' => 'Tu es déjà inscrit à ce groupe.',
+    'goal_invalid' => 'Décris ton objectif en quelques mots (5 à 2 000 caractères).',
+    'timezone_invalid' => 'Ton fuseau horaire n’a pas pu être détecté. Recharge la page.',
+    'terms_required' => 'Accepte les conditions générales de vente pour continuer.',
+    'early_start_required' => 'Cet atelier commence pendant ton délai de rétractation : confirme que tu demandes à commencer dès la première séance.',
+    'payment_unavailable' => 'Le paiement en ligne n’est pas encore disponible. Réessaie plus tard ou contacte-nous.',
+    'payment_failed' => 'La page de paiement n’a pas pu s’ouvrir. Réessaie dans un instant.',
+    'payment_processing' => 'Ton paiement est en cours de vérification : ne paie pas une seconde fois.',
+    'payment_expired' => 'Le délai de paiement est dépassé et ta place a été libérée. Recommence ton inscription.',
+    'theme_invalid' => 'Choisis l’atelier : grammaire, Sprechen, Schreiben ou Wortschatz.',
+    'sessions_invalid' => 'Choisis entre 1 et :max séances.',
+    'cohort_created' => 'Atelier créé.',
+    'cohort_saved' => 'Atelier enregistré.',
+    'cohort_deleted' => 'Atelier supprimé.',
+    'cohort_not_deletable' => 'Cet atelier a des inscrits : il ne peut pas être supprimé. Ferme-le aux inscriptions à la place.',
+    'cancellation_unavailable' => 'Seule une inscription confirmée ou en vérification de paiement peut être annulée.',
+    'refund_too_high' => 'Le remboursement ne peut pas dépasser ce que l’élève a payé.',
+    'refund_failed' => 'Le remboursement n’a pas pu être fait par Stripe. Rien n’a été annulé : réessaie ou rembourse depuis Stripe.',
+    'enrollment_cancelled' => 'Inscription annulée. L’élève est prévenu par email.',
+    'account_has_active_workshop' => 'Tu suis un atelier en cours ou à venir. Contacte-nous avant de supprimer ton compte.',
+];

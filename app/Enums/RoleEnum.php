@@ -27,6 +27,7 @@ enum RoleEnum: string
                 PermissionEnum::ManageAvailability,
                 PermissionEnum::ManageCourses,
                 PermissionEnum::ManageExams,
+                PermissionEnum::ManageWorkshops,
             ],
             self::Student => [
                 PermissionEnum::ReserveTrial,
@@ -35,6 +36,8 @@ enum RoleEnum: string
                 PermissionEnum::ViewOwnCourses,
                 PermissionEnum::EnrollInExams,
                 PermissionEnum::ViewOwnExams,
+                PermissionEnum::EnrollInWorkshops,
+                PermissionEnum::ViewOwnWorkshops,
             ],
         };
     }

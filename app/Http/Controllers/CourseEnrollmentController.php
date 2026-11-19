@@ -102,7 +102,7 @@ final readonly class CourseEnrollmentController
             'manuals' => $enrollment->status === CourseEnrollmentStatus::Confirmed && $enrollment->cohort->cancelled_at === null
                 ? CourseManual::query()->where('level', $enrollment->cohort->level->value)
                     ->where('part', '<=', $enrollment->cohort->second_manuals_visible ? 2 : 1)
-                    ->orderBy('part')->orderBy('type')->get(['id', 'part', 'type'])
+                    ->orderBy('part')->orderBy('type')->get(['id', 'part', 'type', 'original_name', 'size', 'updated_at'])
                 : [],
         ]);
     }

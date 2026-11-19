@@ -17,4 +17,7 @@ enum PermissionEnum: string
     case ManageExams = 'exam-cohorts.manage';
     case EnrollInExams = 'exam-enrollments.create';
     case ViewOwnExams = 'exam-enrollments.view-own';
+    case ManageWorkshops = 'workshop-cohorts.manage';
+    case EnrollInWorkshops = 'workshop-enrollments.create';
+    case ViewOwnWorkshops = 'workshop-enrollments.view-own';
 }

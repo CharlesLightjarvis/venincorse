@@ -8,6 +8,7 @@ use App\Actions\ApplyCourseEnrollmentPayment;
 use App\Actions\ApplyCourseInstallmentPayment;
 use App\Actions\ApplyExamEnrollmentPayment;
 use App\Actions\ApplyTrialPayment;
+use App\Actions\ApplyWorkshopEnrollmentPayment;
 use App\Actions\CreateTrialPaymentAlert;
 use App\Models\TrialReservation;
 use KenDeNigerian\PayZephyr\Events\WebhookReceived;
@@ -24,6 +25,7 @@ final readonly class HandleTrialPaymentWebhook
         private ApplyCourseEnrollmentPayment $applyCoursePayment,
         private ApplyCourseInstallmentPayment $applyInstallmentPayment,
         private ApplyExamEnrollmentPayment $applyExamPayment,
+        private ApplyWorkshopEnrollmentPayment $applyWorkshopPayment,
         private CreateTrialPaymentAlert $alert,
     ) {}
 
@@ -39,6 +41,7 @@ final readonly class HandleTrialPaymentWebhook
             $this->applyPayment->handle($object, $type);
             $this->applyCoursePayment->handle($object, $type);
             $this->applyExamPayment->handle($object, $type);
+            $this->applyWorkshopPayment->handle($object, $type);
             $this->applyInstallmentPayment->handle($object);
         } elseif ($type === 'payment_intent.succeeded') {
             $this->applyInstallmentPayment->handle($object);

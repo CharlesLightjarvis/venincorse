@@ -26,6 +26,7 @@ use App\Http\Controllers\ExamReceiptController;
 use App\Http\Controllers\ExamSessionController;
 use App\Http\Controllers\ManualCourseEnrollmentController;
 use App\Http\Controllers\ManualExamEnrollmentController;
+use App\Http\Controllers\ManualWorkshopEnrollmentController;
 use App\Http\Controllers\TrialAvailabilityController;
 use App\Http\Controllers\TrialCancellationController;
 use App\Http\Controllers\TrialCheckoutController;
@@ -36,6 +37,13 @@ use App\Http\Controllers\TrialRebookOfferController;
 use App\Http\Controllers\TrialRescheduleController;
 use App\Http\Controllers\TrialReservationController;
 use App\Http\Controllers\TrialStudentCancellationController;
+use App\Http\Controllers\WorkshopCohortCancellationController;
+use App\Http\Controllers\WorkshopCohortController;
+use App\Http\Controllers\WorkshopEnrollmentCancellationController;
+use App\Http\Controllers\WorkshopEnrollmentController;
+use App\Http\Controllers\WorkshopManualController;
+use App\Http\Controllers\WorkshopReceiptController;
+use App\Http\Controllers\WorkshopSessionController;
 use App\Http\Middleware\ScopeIdempotencyKey;
 use Illuminate\Support\Facades\Route;
 
@@ -63,6 +71,7 @@ Route::get('trial-reservations/create', [TrialReservationController::class, 'cre
 
 Route::get('course-enrollments/create', [CourseEnrollmentController::class, 'create'])->middleware('throttle:60,1')->name('course-enrollments.create');
 Route::get('exam-enrollments/create', [ExamEnrollmentController::class, 'create'])->middleware('throttle:60,1')->name('exam-enrollments.create');
+Route::get('workshop-enrollments/create', [WorkshopEnrollmentController::class, 'create'])->middleware('throttle:60,1')->name('workshop-enrollments.create');
 
 Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::get('exam-enrollments/prepare', [ExamEnrollmentController::class, 'create'])
@@ -95,6 +104,36 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
         Route::put('exam-sessions/{session}/attendance', [ExamSessionController::class, 'updateAttendance'])->name('exam-sessions.attendance.update');
         Route::post('exam-enrollments/{enrollment}/cancellation', [ExamEnrollmentCancellationController::class, 'store'])
             ->middleware('throttle:10,1')->name('exam-enrollment-cancellations.store');
+    });
+    Route::get('workshop-enrollments/prepare', [WorkshopEnrollmentController::class, 'create'])
+        ->middleware(['can:'.PermissionEnum::EnrollInWorkshops->value, 'throttle:60,1'])->name('workshop-enrollments.prepare');
+    Route::post('workshop-enrollments', [WorkshopEnrollmentController::class, 'store'])
+        ->middleware(['can:'.PermissionEnum::EnrollInWorkshops->value, 'throttle:10,1'])->name('workshop-enrollments.store');
+    Route::get('workshop-enrollments', [WorkshopEnrollmentController::class, 'index'])
+        ->middleware(['can:'.PermissionEnum::ViewOwnWorkshops->value, 'throttle:60,1'])->name('workshop-enrollments.index');
+    Route::get('workshop-enrollments/{enrollment}', [WorkshopEnrollmentController::class, 'show'])
+        ->middleware(['can:'.PermissionEnum::ViewOwnWorkshops->value, 'throttle:60,1'])->name('workshop-enrollments.show');
+    Route::post('workshop-enrollments/{enrollment}/checkout', [WorkshopEnrollmentController::class, 'checkout'])
+        ->middleware(['can:'.PermissionEnum::EnrollInWorkshops->value, 'throttle:10,1'])->name('workshop-enrollments.checkout');
+    Route::get('workshop-enrollments/{enrollment}/receipt', [WorkshopReceiptController::class, 'show'])
+        ->middleware(['can:'.PermissionEnum::ViewOwnWorkshops->value, 'throttle:60,1'])->name('workshop-receipts.show');
+    Route::get('workshop-enrollments/{enrollment}/manuals/{manual}', [WorkshopManualController::class, 'show'])
+        ->middleware(['can:'.PermissionEnum::ViewOwnWorkshops->value, 'throttle:60,1'])->name('workshop-manuals.show');
+    Route::prefix('teaching')->middleware('can:'.PermissionEnum::ManageWorkshops->value)->group(function (): void {
+        Route::get('workshop-manuals', [WorkshopManualController::class, 'index'])->name('workshop-manual-management.index');
+        Route::post('workshop-manuals', [WorkshopManualController::class, 'store'])->middleware('throttle:20,1')->name('workshop-manual-management.store');
+        Route::resource('workshop-cohorts', WorkshopCohortController::class)
+            ->parameters(['workshop-cohorts' => 'cohort'])
+            ->except(['edit']);
+        Route::post('workshop-cohorts/{cohort}/cancellation', [WorkshopCohortCancellationController::class, 'store'])
+            ->middleware('throttle:10,1')->name('workshop-cohort-cancellations.store');
+        Route::post('workshop-enrollments', [ManualWorkshopEnrollmentController::class, 'store'])
+            ->middleware('throttle:30,1')->name('manual-workshop-enrollments.store');
+        Route::put('workshop-sessions/{session}', [WorkshopSessionController::class, 'update'])->name('workshop-sessions.update');
+        Route::put('workshop-sessions/{session}/notes', [WorkshopSessionController::class, 'updateNotes'])->name('workshop-sessions.notes.update');
+        Route::put('workshop-sessions/{session}/attendance', [WorkshopSessionController::class, 'updateAttendance'])->name('workshop-sessions.attendance.update');
+        Route::post('workshop-enrollments/{enrollment}/cancellation', [WorkshopEnrollmentCancellationController::class, 'store'])
+            ->middleware('throttle:10,1')->name('workshop-enrollment-cancellations.store');
     });
     Route::get('course-enrollments/prepare', [CourseEnrollmentController::class, 'create'])
         ->middleware(['can:'.PermissionEnum::EnrollInCourses->value, 'throttle:60,1'])->name('course-enrollments.prepare');

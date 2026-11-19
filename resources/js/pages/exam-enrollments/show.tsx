@@ -9,12 +9,13 @@ import {
     GraduationCap,
     Grid,
     Notebook,
-    ReceiptText,
     Target,
     Video,
 } from 'reicon-react';
 import { CoursePlanningCalendar } from '@/components/course-planning-calendar';
+import { SinglePaymentTable } from '@/components/single-payment-table';
 import { StudentAttendanceTable } from '@/components/student-attendance-table';
+import { FileTable } from '@/components/file-table';
 import { TrialInfoCard } from '@/components/trial-info-card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -33,7 +34,6 @@ import {
     enrollmentStatusLabels,
     enrollmentStatusVariant,
     formatCoursePrice,
-    paymentMethodLabels,
 } from '@/lib/course-cohorts';
 import {
     describePace,
@@ -47,7 +47,13 @@ import { show as showReceipt } from '@/routes/exam-receipts';
 import { sales } from '@/routes/legal';
 import { SessionNotesGrid } from '@/pages/course-enrollments/partials/session-notes-grid';
 
-type ExamManual = { id: number; type: 'uebungsbuch' | 'modelltest' };
+type ExamManual = {
+    id: number;
+    type: 'uebungsbuch' | 'modelltest';
+    original_name: string;
+    size: number;
+    updated_at: string;
+};
 
 const manualLabels: Record<ExamManual['type'], string> = {
     uebungsbuch: 'Übungsbuch',
@@ -407,73 +413,37 @@ export default function ShowExamEnrollment({
                 </TabsContent>
 
                 <TabsContent value="payment" className="flex flex-col gap-6">
-                    <div className="flex flex-col gap-4 rounded-lg border border-border p-5">
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                            <div>
-                                <h2 className="font-semibold">
-                                    Paiement en une fois
-                                </h2>
-                                <p className="text-sm text-muted-foreground">
-                                    {enrollment.payment_method === 'offer'
-                                        ? 'Place offerte par l’école'
-                                        : enrollment.paid_at
-                                          ? `${paymentMethodLabels[enrollment.payment_method]} · payé le ${format(enrollment.paid_at, { dateStyle: 'long' })}`
-                                          : 'Non payé'}
-                                </p>
-                            </div>
-                            <div className="flex items-center gap-3">
-                                <span className="text-xl font-semibold">
-                                    {formatCoursePrice(
-                                        enrollment.amount_cents,
-                                        enrollment.currency,
-                                    )}
-                                </span>
-                                {enrollment.has_receipt && (
-                                    <Button size="sm" variant="outline" asChild>
-                                        <a
-                                            href={showReceipt.url(
-                                                enrollment.id,
-                                            )}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                        >
-                                            <ReceiptText data-icon="inline-start" />
-                                            Reçu
-                                        </a>
-                                    </Button>
-                                )}
-                            </div>
-                        </div>
-                        {enrollment.refunded_cents > 0 && (
-                            <p className="text-sm text-muted-foreground">
-                                Remboursé :{' '}
-                                {formatCoursePrice(
-                                    enrollment.refunded_cents,
-                                    enrollment.currency,
-                                )}
-                            </p>
-                        )}
-                        {confirmed && (
-                            <p className="text-sm text-muted-foreground">
-                                {withdrawalOpen
-                                    ? `Tu peux te rétracter jusqu’au ${format(enrollment.withdrawal_ends_at, { dateStyle: 'long' })} en nous écrivant. Si la préparation a commencé, seule la part non suivie est remboursée. `
-                                    : 'Le délai de rétractation est terminé : l’inscription n’est plus remboursable. '}
-                                <Link
-                                    href={contact()}
-                                    className="font-medium text-primary underline underline-offset-4"
-                                >
-                                    Nous écrire
-                                </Link>{' '}
-                                ·{' '}
-                                <Link
-                                    href={sales()}
-                                    className="underline underline-offset-4"
-                                >
-                                    Voir les conditions
-                                </Link>
-                            </p>
-                        )}
+                    <div>
+                        <h2 className="font-semibold">Paiement</h2>
+                        <p className="text-sm text-muted-foreground">
+                            Retrouve le détail de ton paiement.
+                        </p>
                     </div>
+                    <SinglePaymentTable
+                        enrollment={enrollment}
+                        formatDate={format}
+                        receiptUrl={(id) => showReceipt.url(id)}
+                    />
+                    {confirmed && (
+                        <p className="text-sm text-muted-foreground">
+                            {withdrawalOpen
+                                ? `Tu peux te rétracter jusqu’au ${format(enrollment.withdrawal_ends_at, { dateStyle: 'long' })} en nous écrivant. Si la préparation a commencé, seule la part non suivie est remboursée. `
+                                : 'Le délai de rétractation est terminé : l’inscription n’est plus remboursable. '}
+                            <Link
+                                href={contact()}
+                                className="font-medium text-primary underline underline-offset-4"
+                            >
+                                Nous écrire
+                            </Link>{' '}
+                            ·{' '}
+                            <Link
+                                href={sales()}
+                                className="underline underline-offset-4"
+                            >
+                                Voir les conditions
+                            </Link>
+                        </p>
+                    )}
                 </TabsContent>
 
                 <TabsContent value="attendance" className="flex flex-col gap-6">
@@ -556,37 +526,19 @@ export default function ShowExamEnrollment({
                             </EmptyHeader>
                         </Empty>
                     ) : (
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            {manuals.map((manual) => (
-                                <div
-                                    key={manual.id}
-                                    className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-5"
-                                >
-                                    <div>
-                                        <h3 className="font-medium">
-                                            {manualLabels[manual.type]} ·{' '}
-                                            {cohort.provider_label}{' '}
-                                            {cohort.level.toUpperCase()}
-                                        </h3>
-                                        <p className="text-sm text-muted-foreground">
-                                            Document PDF
-                                        </p>
-                                    </div>
-                                    <Button variant="outline" size="sm" asChild>
-                                        <a
-                                            href={showManual.url({
-                                                enrollment: enrollment.id,
-                                                manual: manual.id,
-                                            })}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                        >
-                                            Ouvrir le PDF
-                                        </a>
-                                    </Button>
-                                </div>
-                            ))}
-                        </div>
+                        <FileTable
+                            files={manuals.map((manual) => ({
+                                id: manual.id,
+                                name: `${manualLabels[manual.type]} · ${cohort.provider_label} ${cohort.level.toUpperCase()}`,
+                                original_name: manual.original_name,
+                                size: manual.size,
+                                updated_at: manual.updated_at,
+                                url: showManual.url({
+                                    enrollment: enrollment.id,
+                                    manual: manual.id,
+                                }),
+                            }))}
+                        />
                     )}
                 </TabsContent>
 

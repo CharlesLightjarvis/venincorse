@@ -9,6 +9,7 @@ use App\Enums\TrialReservationStatus;
 use App\Models\CourseEnrollment;
 use App\Models\ExamEnrollment;
 use App\Models\TrialReservation;
+use App\Models\WorkshopEnrollment;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
@@ -82,6 +83,19 @@ class ProfileDeleteRequest extends FormRequest
                     ->exists();
                 if ($hasActiveExam) {
                     $validator->errors()->add('password', __('exams.account_has_active_exam', [], 'fr'));
+
+                    return;
+                }
+                $hasActiveWorkshop = WorkshopEnrollment::query()
+                    ->where('user_id', $this->user()->id)
+                    ->where(fn ($query) => $query
+                        ->whereIn('status', [CourseEnrollmentStatus::Processing, CourseEnrollmentStatus::PaymentReview])
+                        ->orWhere(fn ($query) => $query->where('status', CourseEnrollmentStatus::Pending)->where('expires_at', '>', now()))
+                        ->orWhere(fn ($query) => $query->where('status', CourseEnrollmentStatus::Confirmed)
+                            ->whereHas('cohort', fn ($cohort) => $cohort->where('ends_at', '>', now()))))
+                    ->exists();
+                if ($hasActiveWorkshop) {
+                    $validator->errors()->add('password', __('workshops.account_has_active_workshop', [], 'fr'));
                 }
             },
         ];

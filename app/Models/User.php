@@ -53,6 +53,11 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         return $this->hasMany(ExamEnrollment::class);
     }
 
+    public function workshopEnrollments(): HasMany
+    {
+        return $this->hasMany(WorkshopEnrollment::class);
+    }
+
     /**
      * Get the attributes that should be cast.
      *

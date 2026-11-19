@@ -35,7 +35,7 @@ import {
     workshopVolume,
 } from '@/data/workshop-catalog';
 import { workshops as workshopsRoute } from '@/routes';
-import { workshop as bookWorkshop } from '@/routes/booking';
+import { create as enrollInWorkshop } from '@/routes/workshop-enrollments';
 import { show as workshopDetail } from '@/routes/workshops';
 import { cn } from '@/lib/utils';
 
@@ -353,12 +353,12 @@ export default function WorkshopDetail() {
                                         asChild
                                     >
                                         <Link
-                                            href={bookWorkshop({
+                                            href={enrollInWorkshop({
                                                 query: {
-                                                    offer:
-                                                        grammar?.id ??
-                                                        practice!.id,
-                                                    tier,
+                                                    theme: grammar
+                                                        ? 'grammar'
+                                                        : practice!.id,
+                                                    format: tier,
                                                     level: currentLevel,
                                                 },
                                             })}
@@ -784,10 +784,10 @@ export default function WorkshopDetail() {
                     </div>
                     <Button className="rounded-full" asChild>
                         <Link
-                            href={bookWorkshop({
+                            href={enrollInWorkshop({
                                 query: {
-                                    offer: grammar?.id ?? practice!.id,
-                                    tier,
+                                    theme: grammar ? 'grammar' : practice!.id,
+                                    format: tier,
                                     level: currentLevel,
                                 },
                             })}

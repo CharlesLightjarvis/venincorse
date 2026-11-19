@@ -110,7 +110,7 @@ final readonly class ExamEnrollmentController
             'enrollment' => ExamEnrollmentResource::make($enrollment->loadMissing(['cohort.sessions', 'user', 'attendances']))->resolve($request),
             'manuals' => $enrollment->status === CourseEnrollmentStatus::Confirmed && $cohort->cancelled_at === null
                 ? ExamManual::query()->where('provider', $cohort->provider->value)->where('level', $cohort->level->value)
-                    ->orderBy('type')->get(['id', 'type'])
+                    ->orderBy('type')->get(['id', 'type', 'original_name', 'size', 'updated_at'])
                 : [],
         ]);
     }
